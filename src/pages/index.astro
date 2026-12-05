@@ -23,15 +23,15 @@ let n = 0;
     <div class="mb-10 grid gap-6 md:mb-14 lg:grid-cols-[minmax(0,1fr)_auto] lg:items-end">
       <div>
         <span class="tape">Vorher / Nachher</span>
-        <h2 class="display mt-5 text-[clamp(1.95rem,8.4vw,6.5rem)]">Hör den<br /><span class="text-gold">Unterschied.</span></h2>
+        <h2 data-reveal class="display mt-5 text-[clamp(1.95rem,8.4vw,6.5rem)]">Hör den<br /><span class="foil">Unterschied.</span></h2>
       </div>
-      <ol class="w-full max-w-xs space-y-1.5 font-mono lg:w-72 text-[0.8rem] text-khaki">
+      <ol data-reveal style="--d:200ms" class="w-full max-w-xs space-y-1.5 font-mono lg:w-72 text-[0.8rem] text-khaki">
         <li><span class="text-gold">1</span> — Kassette aus dem Regal wählen</li>
         <li><span class="text-gold">2</span> — Play drücken</li>
         <li><span class="text-gold">3</span> — <span class="text-bone">Roh ↔ Fertig</span> umschalten, Nadeln beobachten</li>
       </ol>
     </div>
-    <TapeDeck />
+    <div data-reveal style="--d:120ms"><TapeDeck /></div>
   </section>
 
   <!-- Preisliste auf Papier -->
@@ -41,7 +41,7 @@ let n = 0;
       <div class="flex flex-wrap items-end justify-between gap-6">
         <div>
           <span class="tape" style="background:#d9cba6">Preisliste</span>
-          <h2 class="display mt-5 text-[clamp(1.95rem,8.4vw,6.5rem)]">Wähl dein<br /><span class="text-oxblood">Paket.</span></h2>
+          <h2 data-reveal class="display mt-5 text-[clamp(1.95rem,8.4vw,6.5rem)]">Wähl dein<br /><span class="text-oxblood">Paket.</span></h2>
         </div>
         <p class="stamp text-ink" style="transform:rotate(4deg)">§ 19 UStG · ohne MwSt.</p>
       </div>
@@ -72,7 +72,7 @@ let n = 0;
   <!-- So läuft's -->
   <section id="ablauf" class="section">
     <span class="tape">So läuft’s</span>
-    <h2 class="display mb-14 mt-5 text-[clamp(1.95rem,8.4vw,6.5rem)]">Vier Schritte.<br /><span class="text-gold">Kein Stress.</span></h2>
+    <h2 data-reveal class="display mb-14 mt-5 text-[clamp(1.95rem,8.4vw,6.5rem)]">Vier Schritte.<br /><span class="foil">Kein Stress.</span></h2>
     <Steps />
   </section>
 
@@ -82,15 +82,15 @@ let n = 0;
     <div class="section relative grid gap-12 md:grid-cols-[1.2fr_1fr] md:items-center">
       <div>
         <span class="tape">Artist-Support</span>
-        <h2 class="display mt-5 text-[clamp(1.95rem,8.4vw,6rem)]">Mehr als<br />nur Sound.</h2>
+        <h2 data-reveal class="display mt-5 text-[clamp(1.95rem,8.4vw,6rem)]">Mehr als<br />nur Sound.</h2>
         <!-- TODO(Lars): finalen Text schreiben. -->
-        <p class="mt-7 max-w-lg text-lg leading-relaxed text-bone/90">
+        <p data-reveal style="--d:100ms" class="mt-7 max-w-lg text-lg leading-relaxed text-bone/90">
           Ein guter Mix ist die halbe Miete. Die andere Hälfte: Wie bringst du den Song raus, wer hört ihn – und wie baust du dich als Artist auf?
           Dabei helfe ich dir. Ehrlich und praxisnah.
         </p>
       </div>
       <!-- Karteikarte -->
-      <div class="paper relative rotate-[1.5deg] p-7 shadow-[0_25px_50px_-15px_rgba(0,0,0,.7)] md:p-9">
+      <div data-reveal style="--d:150ms" class="paper relative rotate-[1.5deg] p-7 shadow-[0_25px_50px_-15px_rgba(0,0,0,.7)] md:p-9">
         <span class="tape absolute -top-4 left-8 rotate-[-4deg] px-6 text-sm">&nbsp;</span>
         <p class="font-marker text-2xl text-oxblood">Erfahrung:</p>
         <ul class="mt-4 space-y-3 font-mono text-[0.95rem]">
@@ -106,16 +106,16 @@ let n = 0;
   <!-- Über -->
   <section id="ueber" class="section">
     <div class="grid gap-14 md:grid-cols-[1fr_1.3fr] md:items-center">
-      <figure class="relative mx-auto w-[82%] max-w-sm -rotate-2 bg-paper p-3 pb-14 shadow-[0_30px_60px_-20px_rgba(0,0,0,.85)] md:w-full">
+      <figure data-reveal class="relative mx-auto w-[82%] max-w-sm -rotate-2 bg-paper p-3 pb-14 shadow-[0_30px_60px_-20px_rgba(0,0,0,.85)] md:w-full">
         <span class="tape absolute -top-4 left-1/2 w-28 -translate-x-1/2 rotate-[3deg] text-sm">&nbsp;</span>
         <Image src={portrait} alt="Foto von Joe Laredo (Platzhalter)" widths={[400, 700]} sizes="(min-width: 768px) 35vw, 80vw" class="aspect-[4/5] w-full object-cover" loading="lazy" />
         <figcaption class="absolute bottom-3 left-4 font-marker text-xl text-asphalt">Joe, {site.city}</figcaption>
       </figure>
       <div>
         <span class="tape">Über mich</span>
-        <h2 class="display mt-5 text-[clamp(1.95rem,8.4vw,6rem)]">Joe<br /><span class="text-gold">Laredo.</span></h2>
+        <h2 data-reveal class="display mt-5 text-[clamp(1.95rem,8.4vw,6rem)]">Joe<br /><span class="foil">Laredo.</span></h2>
         <!-- TODO(Lars): 3–4 Sätze über dich (finaler Text). -->
-        <p class="mt-7 max-w-xl text-lg leading-relaxed text-bone/85">
+        <p data-reveal style="--d:100ms" class="mt-7 max-w-xl text-lg leading-relaxed text-bone/85">
           Artist, Filmemacher und Producer aus {site.city}. Ich mische und mastere in Logic Pro X mit Waves-Plugins
           und weiß aus eigener Erfahrung, wie viel ein Release bedeutet. Mein Ziel: dass dein Song so klingt, wie du ihn im Kopf hast.
         </p>
@@ -131,7 +131,7 @@ let n = 0;
   <!-- FAQ -->
   <section id="faq" class="section pt-0 md:pt-0">
     <span class="tape">FAQ</span>
-    <h2 class="display mb-12 mt-5 text-[clamp(1.95rem,8.4vw,6rem)]">Fragen?<br /><span class="text-gold">Antworten.</span></h2>
+    <h2 data-reveal class="display mb-12 mt-5 text-[clamp(1.95rem,8.4vw,6rem)]">Fragen?<br /><span class="foil">Antworten.</span></h2>
     <FAQ />
   </section>
 </Base>

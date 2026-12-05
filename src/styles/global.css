@@ -169,13 +169,21 @@
 @utility key-ink {
   @apply key bg-asphalt text-bone hover:bg-oxblood;
 }
+/* Noch nicht buchbar: ruhig, gewollt – kein „kaputter“ Button */
 @utility key-off {
   @apply inline-flex min-h-12 items-center justify-center gap-2 px-5 text-sm font-bold tracking-[0.08em] uppercase;
-  border: 1.5px dashed currentColor;
   border-radius: 3px;
-  opacity: 0.55;
+  color: color-mix(in srgb, currentColor 62%, transparent);
+  background: color-mix(in srgb, currentColor 6%, transparent);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, currentColor 18%, transparent);
   cursor: not-allowed;
+  &::before {
+    content: ''; width: 7px; height: 7px; border-radius: 50%;
+    background: var(--color-gold); box-shadow: 0 0 8px var(--color-gold);
+    animation: pulse-dot 2.4s ease-in-out infinite;
+  }
 }
+@keyframes pulse-dot { 50% { opacity: 0.35; } }
 
 @utility section {
   @apply mx-auto max-w-6xl px-5 py-20 md:px-8 md:py-32;
@@ -223,4 +231,25 @@
 
 @media (prefers-reduced-motion: reduce) {
   .grain::after { animation: none; }
+}
+
+/* ───────── Gold-Foil (metallischer Glanz) ───────── */
+@utility foil {
+  color: var(--color-gold);
+  background: linear-gradient(176deg, #ffe3a3 0%, #f2c15a 28%, #e6a92b 46%, #a8741a 56%, #e9b445 70%, #ffd98a 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+/* ───────── Scroll-Reveal (nur mit JS; ohne JS ist alles sichtbar) ───────── */
+.js [data-reveal] {
+  opacity: 0;
+  transform: translateY(32px);
+  transition: opacity 0.9s cubic-bezier(0.2, 0.7, 0.2, 1), transform 1s cubic-bezier(0.2, 0.7, 0.2, 1);
+  transition-delay: var(--d, 0ms);
+}
+.js [data-reveal].is-in { opacity: 1; transform: none; }
+@media (prefers-reduced-motion: reduce) {
+  .js [data-reveal] { opacity: 1; transform: none; }
 }

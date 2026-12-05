@@ -33,7 +33,7 @@ npm run build    # baut nach dist/
 Alle Farben und Schriften stehen ganz oben in `src/styles/global.css` (Block `@theme static`).
 
 ## Bilder, Video, Schrift
-- Hero-Video: `public/media/hero.mp4` (kurz, stumm, < 5 MB) + Standbild `public/media/hero-poster.jpg` ersetzen.
+- Hero-Video (optional, läuft gedimmt hinter der 3D-Kassette): `public/media/hero.mp4` (kurz, stumm, < 5 MB) + Standbild `public/media/hero-poster.jpg` hochladen, dann in `src/data/site.ts` `heroVideo: true` setzen.
 - Foto „Über mich“: `src/assets/placeholder-portrait.jpg` ersetzen (gleicher Name oder Import in `src/pages/index.astro` ändern). Hochformat 4:5.
 - Social-Vorschau: `public/og-image.jpg` (1200 × 630).
 - Basement Grotesque: Datei als `public/fonts/BasementGrotesque-Black.woff2` ablegen und den Block in `src/styles/global.css` einkommentieren.

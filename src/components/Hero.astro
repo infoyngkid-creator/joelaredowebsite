@@ -1,51 +1,58 @@
 ---
 import { getService } from '../data/services';
 import BookButton from './BookButton.astro';
+import HeroCassette from './HeroCassette.astro';
 import { site } from '../data/site';
 const songCheck = getService('song-check')!;
 ---
-<section id="start" class="relative isolate flex min-h-[100svh] flex-col justify-end overflow-hidden pt-20">
-  <!-- Video-Loop: muted, playsinline, Poster. Bei prefers-reduced-motion bleibt nur das Poster. -->
-  <video
+<section id="start" class="hero relative isolate overflow-hidden pt-16">
+  <!-- Optionaler Video-Loop (Lars liefert): muted, playsinline, Poster. Bei prefers-reduced-motion nur Poster. -->
+  {site.heroVideo && <video
     id="hero-video"
-    class="absolute inset-0 -z-20 h-full w-full object-cover opacity-70"
+    class="absolute inset-0 -z-30 h-full w-full object-cover opacity-35"
     poster="/media/hero-poster.jpg"
     muted loop playsinline preload="none" aria-hidden="true"
     data-src="/media/hero.mp4"
-  ></video>
-  <!-- Duotone-Look: Ochsenblut von unten, Asphalt drüber -->
-  <div class="absolute inset-0 -z-10 bg-[radial-gradient(120%_80%_at_80%_100%,rgba(124,36,29,.55),transparent_60%)] mix-blend-screen" aria-hidden="true"></div>
-  <div class="absolute inset-0 -z-10 bg-gradient-to-t from-asphalt via-asphalt/60 to-asphalt/30" aria-hidden="true"></div>
+  ></video>}
+  <!-- Licht & Tiefe -->
+  <div class="hero-light absolute inset-0 -z-20" aria-hidden="true"></div>
+  <div class="hero-spot absolute inset-0 -z-10" aria-hidden="true"></div>
 
-  <div class="mx-auto w-full max-w-6xl px-5 md:px-8">
-    <span class="tape mb-6 md:mb-8">Mixing · Mastering · Artist-Support</span>
-    <h1 class="display text-[clamp(3.1rem,13.5vw,10.5rem)] text-bone">
-      Dein<br />Song.
-      <span class="outline-text block text-gold">Release-</span>
-      <span class="block text-gold">ready.</span>
-    </h1>
-  </div>
+  <div class="mx-auto grid min-h-[calc(100svh-4rem)] max-w-7xl grid-rows-[minmax(34svh,1fr)_auto] px-5 md:px-8 lg:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)] lg:grid-rows-1 lg:items-center lg:gap-6">
+    <!-- 3D-Kassette -->
+    <div class="relative -mx-5 lg:order-2 lg:mx-0 lg:h-[78svh]">
+      <HeroCassette />
+    </div>
 
-  <div class="mx-auto mt-10 w-full max-w-6xl px-5 pb-10 md:px-8 md:pb-14">
-    <div class="grid items-end gap-8 border-t border-bone/15 pt-6 md:grid-cols-[1fr_auto]">
-      <p class="max-w-md text-lg leading-snug text-bone/85 md:text-xl">
+    <!-- Text -->
+    <div class="relative z-10 pb-10 lg:order-1 lg:pb-0">
+      <span class="tape hero-in mb-6 md:mb-8" style="--i:0">Mixing · Mastering · Artist-Support</span>
+      <h1 class="display text-[clamp(3rem,12.5vw,9rem)] lg:text-[clamp(3.6rem,6.7vw,6.6rem)] text-bone">
+        <span class="hero-line"><span class="hero-in" style="--i:1">Dein</span></span>
+        <span class="hero-line"><span class="hero-in" style="--i:2">Song.</span></span>
+        <span class="hero-line"><span class="hero-in foil" style="--i:3">Release-</span></span>
+        <span class="hero-line"><span class="hero-in foil" style="--i:4">ready.</span></span>
+      </h1>
+      <p class="hero-in mt-7 max-w-md text-lg leading-snug text-bone/80 md:text-xl" style="--i:5">
         Mixing, Mastering & Artist-Support aus {site.city}. <span class="text-bone">Online, schnell, fair.</span>
       </p>
-      <div class="relative flex flex-wrap items-center gap-3">
+      <div class="hero-in mt-8 flex flex-wrap items-center gap-3" style="--i:6">
         <a href="#pakete" class="key-gold">Paket wählen</a>
-        <BookButton cta={songCheck.cta} link={songCheck.link} variant="dark" label={`Song-Check · ${songCheck.price}`} />
-        <!-- handschriftlicher Hinweis -->
-        <a href="#hoerproben" class="absolute -top-14 right-0 hidden items-end gap-1 font-marker text-lg text-gold md:flex" style="transform:rotate(-4deg)">
-          erst mal reinhören?
-          <svg width="34" height="30" viewBox="0 0 34 30" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M3 3c10 2 19 9 24 22M27 25l-7-3M27 25l2-8" /></svg>
+        <a href="#hoerproben" class="key-dark">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 4.5v15l12.5-7.5z" /></svg>
+          Vorher / Nachher hören
         </a>
       </div>
+      <p class="hero-in mt-5 font-mono text-[0.75rem] text-khaki" style="--i:7">
+        Unsicher? <BookButton cta={songCheck.cta} link={songCheck.link} variant="dark" label={`Song-Check · ${songCheck.price}`} class="ml-1 min-h-11 px-3 text-[0.7rem]" />
+      </p>
     </div>
-    <div class="mt-8 flex flex-wrap gap-x-6 gap-y-2 text-khaki">
-      <span class="mono-label flex items-center gap-2"><span class="inline-block size-2 animate-pulse rounded-full bg-[#ff4a2e]"></span>Rec · {site.city}</span>
-      <span class="mono-label">Logic Pro X · Waves</span>
-      <span class="mono-label">Alle Preise ohne MwSt. (§ 19 UStG)</span>
-    </div>
+  </div>
+
+  <div class="mx-auto flex max-w-7xl flex-wrap gap-x-6 gap-y-2 border-t border-bone/10 px-5 py-5 text-khaki md:px-8">
+    <span class="mono-label flex items-center gap-2"><span class="rec inline-block size-2 rounded-full bg-[#ff4a2e]"></span>Rec · {site.city}</span>
+    <span class="mono-label">Logic Pro X · Waves</span>
+    <span class="mono-label">Alle Preise ohne MwSt. (§ 19 UStG)</span>
   </div>
 </section>
 
@@ -55,4 +62,33 @@ const songCheck = getService('song-check')!;
     v.src = v.dataset.src;
     v.play().catch(() => {});
   }
+  // Licht folgt der Maus (Desktop)
+  const hero = document.querySelector<HTMLElement>('.hero');
+  if (hero && window.matchMedia('(hover: hover) and (pointer: fine)').matches) {
+    hero.addEventListener('pointermove', (e) => {
+      const r = hero.getBoundingClientRect();
+      hero.style.setProperty('--mx', `${((e.clientX - r.left) / r.width) * 100}%`);
+      hero.style.setProperty('--my', `${((e.clientY - r.top) / r.height) * 100}%`);
+    }, { passive: true });
+  }
 </script>
+
+<style>
+  .hero-light {
+    background:
+      radial-gradient(60% 50% at 75% 30%, rgb(230 169 43 / 0.16), transparent 70%),
+      radial-gradient(70% 60% at 10% 100%, rgb(124 36 29 / 0.45), transparent 70%),
+      radial-gradient(50% 40% at 100% 100%, rgb(51 70 95 / 0.35), transparent 70%),
+      linear-gradient(180deg, #0f0d0c, #141210 60%);
+  }
+  .hero-spot { background: radial-gradient(600px circle at var(--mx, 70%) var(--my, 30%), rgb(255 210 140 / 0.07), transparent 60%); }
+  .hero-line { display: block; overflow: hidden; overflow: clip visible; padding-bottom: 0.04em; margin-bottom: -0.04em; }
+  /* Headline-Zeilen gleiten aus einer Maske (nur transform → zählt nicht gegen LCP) */
+  .hero-in { animation: hero-fade 1s cubic-bezier(0.2, 0.8, 0.2, 1) both; animation-delay: calc(var(--i) * 90ms + 150ms); }
+  .hero-line > .hero-in { display: inline-block; animation-name: hero-in; }
+  @keyframes hero-in { from { transform: translateY(105%); } }
+  @keyframes hero-fade { from { opacity: 0; transform: translateY(18px); } }
+  .rec { animation: rec 1.6s steps(1) infinite; }
+  @keyframes rec { 50% { opacity: 0.2; } }
+  @media (prefers-reduced-motion: reduce) { .hero-in, .rec { animation: none; } }
+</style>

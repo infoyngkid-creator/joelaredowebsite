@@ -9,7 +9,7 @@ const m = note.match(/^(ab)?\s*(.*)$/)!;
 const pre = m[1] ?? '';
 const post = m[2] ?? '';
 ---
-<article class:list={['group relative grid gap-4 py-7 md:grid-cols-[1fr_auto] md:items-center md:gap-10', s.highlight && 'highlight']}>
+<article data-reveal class:list={['group relative grid gap-4 py-7 md:grid-cols-[1fr_auto] md:items-center md:gap-10', s.highlight && 'highlight']}>
   {s.highlight && <span class="stamp absolute -top-1 right-2 text-oxblood md:right-auto md:-left-3 md:-top-3">Beliebt</span>}
   <div>
     <div class="flex flex-wrap items-baseline gap-x-3 gap-y-1">

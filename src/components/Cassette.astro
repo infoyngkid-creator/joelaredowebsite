@@ -4,8 +4,8 @@
  * Im Deck werden Spulen (data-reel) gedreht und Bandwickel (data-pack) per JS vergrößert/verkleinert.
  */
 import type { Sample } from '../data/samples';
-interface Props { sample: Sample; index: number; class?: string; mini?: boolean }
-const { sample, index, class: cls = '', mini = false } = Astro.props;
+interface Props { sample: Sample; index: number; class?: string; mini?: boolean; side?: 'A' | 'B'; uidSuffix?: string }
+const { sample, index, class: cls = '', mini = false, side = 'A', uidSuffix = '' } = Astro.props;
 
 const shells = {
   smoke: { shell: '#1d1a18', edge: '#3a342e', label: '#E8DFCC', stripe: '#7C241D', ink: '#1f2c44', bottom: '#2a2521' },
@@ -13,7 +13,7 @@ const shells = {
   dusk: { shell: '#2c3d54', edge: '#4a6185', label: '#E8DFCC', stripe: '#E6A92B', ink: '#7C241D', bottom: '#253447' },
 } as const;
 const c = shells[sample.shell ?? (['smoke', 'bone', 'dusk'] as const)[index % 3]];
-const uid = `c${index}${mini ? 'm' : ''}`;
+const uid = `c${index}${mini ? 'm' : ''}${uidSuffix}`;
 // Titel passt sich der Länge an (Handschrift ~0,62 em pro Zeichen, 276 Einheiten Platz)
 const titleSize = Math.min(26, Math.round(276 / (Math.max(1, sample.title.length) * 0.62)));
 const teeth = [0, 60, 120, 180, 240, 300];
@@ -41,7 +41,7 @@ const screws = [[16, 16], [384, 16], [16, 240], [384, 240], [200, 226]];
   <!-- Etikett -->
   <rect x="26" y="22" width="348" height="150" rx="6" fill={c.label} />
   <rect x="26" y="36" width="348" height="9" fill={c.stripe} />
-  <text x="44" y="88" font-family="Archivo, sans-serif" font-weight="900" font-size="34" font-stretch="125%" fill={c.stripe}>A</text>
+  <text x="44" y="88" font-family="Archivo, sans-serif" font-weight="900" font-size="34" font-stretch="125%" fill={c.stripe}>{side}</text>
   <text x="80" y="82" font-family="'Permanent Marker', cursive" font-size={titleSize} fill={c.ink}>{sample.title}</text>
   <line x1="78" y1="90" x2="356" y2="90" stroke="#000" stroke-opacity=".22" />
   <text x="38" y="160" font-family="'IBM Plex Mono', monospace" font-size="10" letter-spacing="1.5" fill="#000" fill-opacity=".5">JL STUDIO</text>

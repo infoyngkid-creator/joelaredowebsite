@@ -20,6 +20,9 @@ export const site = {
    * zeigen alle Termin-Buttons "Bald verfügbar".
    */
   calActive: false,
+
+  /** Hero-Video: /public/media/hero.mp4 + hero-poster.jpg hochladen, dann auf true setzen. */
+  heroVideo: false,
   calOrigin: 'https://app.cal.com',
 
   social: {

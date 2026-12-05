@@ -3,7 +3,7 @@ import { faq } from '../data/faq';
 ---
 <div class="border-t-2 border-bone/80">
   {faq.map((f, i) => (
-    <details class="group border-b border-bone/15">
+    <details data-reveal style={`--d:${i * 60}ms`} class="group border-b border-bone/15">
       <summary class="flex min-h-16 cursor-pointer list-none items-center gap-4 py-5 [&::-webkit-details-marker]:hidden">
         <span class="font-mono text-xs text-gold">{String(i + 1).padStart(2, '0')}</span>
         <span class="flex-1 text-lg font-extrabold leading-snug transition-colors group-hover:text-gold md:text-2xl" style="font-stretch:112%">{f.q}</span>
