@@ -41,14 +41,12 @@ Alle Farben und Schriften stehen ganz oben in `src/styles/global.css` (Block `@t
 ## Texte
 - FAQ: `src/data/faq.ts` · Impressum-Daten: `src/data/site.ts` · Seiten: `src/pages/`
 
-## So gehst du live (Cloudflare Pages)
-1. Auf <https://dash.cloudflare.com> → **Workers & Pages** → **Create** → **Pages** → **Connect to Git**.
-2. Repo `joelaredowebsite` auswählen, Branch `main`.
-3. Framework preset: **Astro** · Build command: `npm run build` · Output directory: `dist`.
-4. **Save and Deploy** → Seite läuft unter `https://<projekt>.pages.dev`.
-5. Domain: Projekt → **Custom domains** → Domain eintragen, den DNS-Anweisungen folgen.
-6. Projekt → **Metrics** → **Web Analytics** aktivieren (cookielos).
-7. Danach `url` in `src/data/site.ts` auf die echte Domain setzen.
-8. Wenn Impressum, Datenschutz, AGB und Widerruf fertig sind: `launchReady: true` in `src/data/site.ts` → Google darf die Seite indexieren.
+## Live (Cloudflare Workers)
+Die Seite läuft als Cloudflare Worker **joe-laredo-studio**: <https://joe-laredo-studio.info-yngkid.workers.dev>
+- Jeder Push auf `main` baut und veröffentlicht automatisch (`npm run build`, dann `npx wrangler deploy`).
+- Einstellungen stehen in `wrangler.jsonc` (liefert nur den Ordner `dist` aus).
+- Eigene Domain: Cloudflare → Workers & Pages → joe-laredo-studio → **Settings → Domains & Routes → Add → Custom domain**. Danach `url` in `src/data/site.ts` auf die Domain setzen.
+- Web Analytics (cookielos): Cloudflare → Workers & Pages → joe-laredo-studio → Settings → Observability / Web Analytics aktivieren.
+- Wenn Impressum, Datenschutz, AGB und Widerruf fertig sind: `launchReady: true` in `src/data/site.ts` → Google darf die Seite indexieren.
 
 Stripe: In jedem Payment Link unter „Nach der Zahlung“ → Weiterleitung auf `https://<domain>/danke?paket=<id>` (IDs: `mastering`, `mixing`, `mix-master`, `ep`).

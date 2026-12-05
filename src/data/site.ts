@@ -5,8 +5,8 @@
 export const site = {
   name: 'Joe Laredo Studio',
   // TODO(Lars): echte Domain eintragen, sobald gekauft (z. B. https://joelaredo-studio.de).
-  // Bis dahin die Cloudflare-Pages-Adresse.
-  url: 'https://joe-laredo-studio.pages.dev',
+  // Bis dahin die workers.dev-Adresse von Cloudflare.
+  url: 'https://joe-laredo-studio.info-yngkid.workers.dev',
   title: 'Mixing & Mastering online – Joe Laredo Studio Bremen',
   description:
     'Mixing, Mastering, 1:1-Sessions und A&R aus Bremen. Online, schnell, fair – dein Song wird release-ready. Pakete direkt buchen und bezahlen.',
