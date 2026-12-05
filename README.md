@@ -49,5 +49,6 @@ Alle Farben und Schriften stehen ganz oben in `src/styles/global.css` (Block `@t
 5. Domain: Projekt → **Custom domains** → Domain eintragen, den DNS-Anweisungen folgen.
 6. Projekt → **Metrics** → **Web Analytics** aktivieren (cookielos).
 7. Danach `url` in `src/data/site.ts` auf die echte Domain setzen.
+8. Wenn Impressum, Datenschutz, AGB und Widerruf fertig sind: `launchReady: true` in `src/data/site.ts` → Google darf die Seite indexieren.
 
 Stripe: In jedem Payment Link unter „Nach der Zahlung“ → Weiterleitung auf `https://<domain>/danke?paket=<id>` (IDs: `mastering`, `mixing`, `mix-master`, `ep`).

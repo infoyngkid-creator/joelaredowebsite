@@ -21,6 +21,12 @@ export const site = {
    */
   calActive: false,
 
+  /**
+   * Erst auf true setzen, wenn Impressum, Datenschutz, AGB und Widerruf fertig sind.
+   * Solange false: Suchmaschinen sollen die Seite nicht indexieren (noindex + robots.txt).
+   */
+  launchReady: false,
+
   /** Hero-Video: /public/media/hero.mp4 + hero-poster.jpg hochladen, dann auf true setzen. */
   heroVideo: false,
   calOrigin: 'https://app.cal.com',
