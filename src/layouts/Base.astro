@@ -12,7 +12,9 @@ interface Props {
   jsonLd?: boolean; // nur auf der Startseite
 }
 const { title = site.title, description = site.description, noindex = false, jsonLd = false } = Astro.props;
-const canonical = new URL(Astro.url.pathname, Astro.site ?? site.url).href;
+// /index.html → /, /impressum.html → /impressum
+const cleanPath = Astro.url.pathname.replace(/index\.html$/, '').replace(/\.html$/, '') || '/';
+const canonical = new URL(cleanPath, Astro.site ?? site.url).href;
 const ogImage = new URL('/og-image.jpg', Astro.site ?? site.url).href;
 
 const schema = {
