@@ -2,31 +2,32 @@
 const isHome = Astro.url.pathname === '/' || Astro.url.pathname === '/index.html';
 const p = isHome ? '' : '/';
 const links = [
-  { href: `${p}#pakete`, label: 'Pakete' },
-  { href: `${p}#ablauf`, label: 'So läuft’s' },
+  { href: `${p}#hoerproben`, label: 'Hören' },
+  { href: `${p}#pakete`, label: 'Preise' },
+  { href: `${p}#ablauf`, label: 'Ablauf' },
   { href: `${p}#artist`, label: 'A&R' },
   { href: `${p}#faq`, label: 'FAQ' },
 ];
 ---
-<header class="fixed inset-x-0 top-0 z-50 border-b border-bone/10 bg-asphalt/85 backdrop-blur">
+<header class="fixed inset-x-0 top-0 z-50 border-b border-bone/10 bg-asphalt/80 backdrop-blur-md">
   <div class="mx-auto flex h-16 max-w-6xl items-center justify-between gap-4 px-5 md:px-8">
-    <a href={`${p}#start`} class="font-display text-base leading-none font-black tracking-tight uppercase md:text-lg">
-      Joe Laredo <span class="text-gold">Studio</span>
+    <a href={`${p}#start`} class="display text-[0.95rem] tracking-tight md:text-lg">
+      Joe Laredo<span class="ml-1.5 align-middle font-mono text-[0.6rem] font-medium tracking-[0.25em] text-gold" style="font-stretch:100%">STUDIO</span>
     </a>
     <nav aria-label="Hauptnavigation" class="flex items-center gap-1">
-      <ul class="hidden items-center gap-1 md:flex">
+      <ul class="hidden items-center lg:flex">
         {links.map((l) => (
-          <li><a href={l.href} class="inline-flex min-h-11 items-center px-3 text-sm font-semibold text-bone/80 hover:text-gold">{l.label}</a></li>
+          <li><a href={l.href} class="mono-label inline-flex min-h-11 items-center px-3 text-bone/75 transition-colors hover:text-gold">{l.label}</a></li>
         ))}
       </ul>
-      <a href={`${p}#pakete`} class="btn-gold ml-2 px-4">Jetzt buchen</a>
-      <details class="relative md:hidden">
+      <a href={`${p}#pakete`} class="key-gold ml-3 min-h-10 px-4 text-xs">Jetzt buchen</a>
+      <details class="relative lg:hidden">
         <summary class="flex min-h-11 min-w-11 cursor-pointer list-none items-center justify-center [&::-webkit-details-marker]:hidden" aria-label="Menü">
-          <svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 6h18M3 12h18M3 18h18" /></svg>
+          <svg width="26" height="26" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M3 7h18M3 12h12M3 17h18" /></svg>
         </summary>
-        <ul class="absolute right-0 mt-2 w-48 border border-bone/15 bg-asphalt p-2 shadow-xl">
+        <ul class="paper absolute right-0 mt-3 w-56 rotate-1 p-3 shadow-2xl">
           {links.map((l) => (
-            <li><a href={l.href} class="flex min-h-11 items-center px-3 font-semibold hover:text-gold" data-close>{l.label}</a></li>
+            <li><a href={l.href} class="display flex min-h-12 items-center border-b border-asphalt/15 px-2 text-lg last:border-0 hover:text-oxblood" data-close>{l.label}</a></li>
           ))}
         </ul>
       </details>
@@ -34,7 +35,6 @@ const links = [
   </div>
 </header>
 <script>
-  // Mobil-Menü nach Klick schließen
   document.querySelectorAll<HTMLAnchorElement>('[data-close]').forEach((a) =>
     a.addEventListener('click', () => a.closest('details')?.removeAttribute('open')),
   );

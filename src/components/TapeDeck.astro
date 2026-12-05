@@ -1,0 +1,351 @@
+---
+/**
+ * Tape-Deck-Player für die Vorher/Nachher-Hörproben.
+ * - Kassette aus dem Regal wählen → wird ins Deck eingelegt
+ * - Spulen drehen sich, Bandwickel wandern von links nach rechts (echte Position)
+ * - VU-Meter zeigen den echten Pegel der Datei (Roh vs. Fertig sieht man!)
+ * - Umschalter ROH / FERTIG: läuft an derselben Stelle weiter
+ * Logik: src/scripts/tapedeck.ts
+ */
+import Cassette from './Cassette.astro';
+import { samples } from '../data/samples';
+
+// VU-Skala: Position proportional zur Spannung (wie bei echten VU-Metern)
+const MIN = -20, MAX = 3, SPAN = 50; // Grad links/rechts
+const pos = (vu: number) => (10 ** (vu / 20) - 10 ** (MIN / 20)) / (10 ** (MAX / 20) - 10 ** (MIN / 20));
+const ang = (vu: number) => -SPAN + 2 * SPAN * pos(vu);
+const PX = 100, PY = 142;
+const pt = (a: number, r: number) => {
+  const rad = (a * Math.PI) / 180;
+  return [PX + r * Math.sin(rad), PY - r * Math.cos(rad)];
+};
+const ticks = [-20, -10, -7, -5, -3, -2, -1, 0, 1, 2, 3].map((v) => {
+  const a = ang(v);
+  const [x1, y1] = pt(a, 98);
+  const [x2, y2] = pt(a, v === 0 || v % 5 === 0 || v === -7 || v === 3 ? 88 : 92);
+  const [tx, ty] = pt(a, 110);
+  return { v, x1, y1, x2, y2, tx, ty, red: v > 0 };
+});
+const arcPath = (from: number, to: number, r: number) => {
+  const [x1, y1] = pt(ang(from), r);
+  const [x2, y2] = pt(ang(to), r);
+  return `M${x1} ${y1} A${r} ${r} 0 0 1 ${x2} ${y2}`;
+};
+const labels = new Set([-20, -10, -7, -5, -3, 0, 3]);
+const meta = samples.map((s) => ({ slug: s.slug, title: s.title, genre: s.genre, artist: s.artist ?? '' }));
+const digits = Array.from({ length: 10 }, (_, i) => i);
+const silent = 'data:audio/mpeg;base64,SUQzBAAAAAAAI1RTU0UAAAAPAAADTGF2ZjYwLjE2LjEwMAAAAAAAAAAAAAAA//NwwAAAAAAAAAAAAEluZm8AAAAPAAAABAAAAlgAenp6enp6enp6enp6enp6enp6enp6enp6pqampqampqampqampqampqampqampqamptPT09PT09PT09PT09PT09PT09PT09PT09P/////////////////////////////////AAAAAExhdmM2MC4zMQAAAAAAAAAAAAAAACQCcQAAAAAAAAJY+/rsqgAAAAAAAAAAAAAAAAD/80DEAAAAA0gAAAAATEFNRTMuMTAwVVVVVVVVVVVVVUxBTUUzLjEwMFVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVf/zQsRbAAADSAAAAABVVVVVVVVVVVVVVVVVVVVVVVVVVUxBTUUzLjEwMFVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVf/zQMSkAAADSAAAAABVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVV//NCxKMAAANIAAAAAFVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVV';
+---
+<div class="tapedeck" data-tapedeck data-samples={JSON.stringify(meta)} data-silent={silent}>
+  <div class="deck-stage">
+    <div class="deck-tilt">
+      <div class="deck" data-deck>
+        <div class="deck-top" aria-hidden="true"></div>
+
+        <div class="deck-face">
+          <!-- Kopfzeile -->
+          <div class="flex items-center justify-between gap-3 border-b border-white/5 pb-3">
+            <div class="flex items-baseline gap-3">
+              <span class="display text-xl text-bone md:text-2xl">JL·1</span>
+              <span class="mono-label hidden text-khaki sm:inline">Stereo Cassette Deck</span>
+            </div>
+            <div class="flex items-center gap-2">
+              <span class="mono-label text-khaki">Power</span>
+              <span class="led" data-led-power></span>
+            </div>
+          </div>
+
+          <div class="mt-4 grid gap-5 md:mt-5 md:grid-cols-[1.15fr_1fr] md:gap-7">
+            <!-- Kassettenfach -->
+            <div>
+              <div class="bay" data-bay>
+                {samples.map((s, i) => (
+                  <div class="bay-cassette" data-bay-cassette={i} hidden={i !== 0}>
+                    <Cassette sample={s} index={i} class="w-full drop-shadow-[0_8px_10px_rgba(0,0,0,.6)]" />
+                  </div>
+                ))}
+                <div class="bay-glass" aria-hidden="true"></div>
+                <div class="bay-loading mono-label" data-loading hidden>Band wird geladen …</div>
+              </div>
+              <label class="mt-4 block">
+                <span class="sr-only">Position im Song</span>
+                <input type="range" min="0" max="1000" value="0" step="1" class="tape-range" data-seek />
+              </label>
+            </div>
+
+            <!-- Meter, Zählwerk, Umschalter -->
+            <div class="flex flex-col gap-4">
+              <div class="grid grid-cols-2 gap-3" aria-hidden="true">
+                {['L', 'R'].map((ch) => (
+                  <div class="vu" data-vu={ch}>
+                    <svg viewBox="0 0 200 124" class="block w-full">
+                      <defs>
+                        <clipPath id={`vu-clip-${ch}`}><rect x="0" y="0" width="200" height="124" rx="4" /></clipPath>
+                        <linearGradient id={`vu-face-${ch}`} x1="0" y1="0" x2="0" y2="1">
+                          <stop offset="0" stop-color="#efe5cd" />
+                          <stop offset="1" stop-color="#d7c69f" />
+                        </linearGradient>
+                        <radialGradient id={`vu-glow-${ch}`} cx=".5" cy=".85" r=".8">
+                          <stop offset="0" stop-color="#ffcf6e" stop-opacity=".95" />
+                          <stop offset=".6" stop-color="#E6A92B" stop-opacity=".35" />
+                          <stop offset="1" stop-color="#E6A92B" stop-opacity="0" />
+                        </radialGradient>
+                      </defs>
+                      <g clip-path={`url(#vu-clip-${ch})`}>
+                        <rect width="200" height="124" fill={`url(#vu-face-${ch})`} />
+                        <rect width="200" height="124" fill={`url(#vu-glow-${ch})`} class="vu-glow" />
+                        <path d={arcPath(-20, 0, 98)} fill="none" stroke="#141210" stroke-width="1.4" />
+                        <path d={arcPath(0, 3, 96)} fill="none" stroke="#7C241D" stroke-width="7" />
+                        {ticks.map((t) => (
+                          <>
+                            <line x1={t.x1} y1={t.y1} x2={t.x2} y2={t.y2} stroke={t.red ? '#7C241D' : '#141210'} stroke-width="1.6" />
+                            {labels.has(t.v) && (
+                              <text x={t.tx} y={t.ty + 3} text-anchor="middle" font-family="'IBM Plex Mono', monospace" font-size="10" fill={t.red ? '#7C241D' : '#141210'}>
+                                {t.v > 0 ? `+${t.v}` : t.v}
+                              </text>
+                            )}
+                          </>
+                        ))}
+                        <text x="100" y="92" text-anchor="middle" font-family="Archivo, sans-serif" font-weight="900" font-size="20" font-stretch="125%" fill="#141210">VU</text>
+                        <g data-needle transform={`rotate(${-SPAN} ${PX} ${PY})`}>
+                          <line x1={PX} y1={PY} x2={PX} y2="30" stroke="#141210" stroke-width="1.8" stroke-linecap="round" />
+                        </g>
+                        <rect x="0" y="104" width="200" height="20" fill="#141210" />
+                        <text x="12" y="118" font-family="'IBM Plex Mono', monospace" font-size="10" fill="#9A8863">{ch}</text>
+                        <circle cx="186" cy="114" r="4" fill="#3a1410" data-peak />
+                      </g>
+                    </svg>
+                  </div>
+                ))}
+              </div>
+
+              <div class="flex items-stretch gap-3">
+                <!-- Zählwerk -->
+                <div class="counter" aria-live="off">
+                  <span class="mono-label text-khaki">Counter</span>
+                  <div class="counter-digits" data-counter>
+                    {[0, 1, 2, 3].map((d) => (
+                      <>
+                        {d === 2 && <span class="counter-colon">:</span>}
+                        <span class="digit"><span class="digit-strip" data-digit={d}>{digits.map((n) => <span>{n}</span>)}</span></span>
+                      </>
+                    ))}
+                  </div>
+                  <span class="mono-label text-khaki" data-duration>/ –:––</span>
+                </div>
+
+                <!-- Umschalter Roh / Fertig -->
+                <button type="button" role="switch" aria-checked="true" class="monitor" data-monitor aria-label="Version: Fertig. Tippen für Roh.">
+                  <span class="mono-label text-khaki">Monitor</span>
+                  <span class="monitor-track">
+                    <span class="monitor-opt" data-opt="roh"><span class="led led-red"></span>Roh</span>
+                    <span class="monitor-opt" data-opt="fertig"><span class="led led-gold"></span>Fertig</span>
+                    <span class="monitor-knob" aria-hidden="true"></span>
+                  </span>
+                </button>
+              </div>
+
+              <p class="mono-label leading-relaxed text-khaki" data-nowplaying></p>
+
+              <!-- Laufwerkstasten -->
+              <div class="transport" role="group" aria-label="Laufwerk">
+                <button type="button" class="tkey" data-action="rew">
+                  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11 6v12l-8.5-6zM21 6v12l-8.5-6z" /></svg><span>−10s</span><span class="sr-only"> zurück</span>
+                </button>
+                <button type="button" class="tkey tkey-play" data-action="play" aria-pressed="false">
+                  <svg viewBox="0 0 24 24" aria-hidden="true" data-icon-play><path d="M7 4.5v15l12.5-7.5z" /></svg>
+                  <svg viewBox="0 0 24 24" aria-hidden="true" data-icon-pause class="hidden"><path d="M6 4.5h4.5v15H6zM13.5 4.5H18v15h-4.5z" /></svg>
+                  <span data-play-label>Play</span>
+                </button>
+                <button type="button" class="tkey" data-action="stop">
+                  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6h12v12H6z" /></svg><span>Stop</span>
+                </button>
+                <button type="button" class="tkey" data-action="ff">
+                  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6v12l8.5-6zM13 6v12l8.5-6z" /></svg><span>+10s</span><span class="sr-only"> vor</span>
+                </button>
+              </div>
+            </div>
+          </div>
+
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Tape-Regal -->
+  <div class="mt-10 md:mt-14">
+    <span class="tape">Tape-Regal – tippen zum Einlegen</span>
+    <ul class="rack mt-5">
+      {samples.map((s, i) => (
+        <li>
+          <button type="button" class="rack-item" data-rack={i} aria-pressed={i === 0 ? 'true' : 'false'}>
+            <Cassette sample={s} index={i} mini class="w-full" />
+            <span class="rack-title">{s.title}</span>
+            <span class="mono-label text-khaki">{s.artist ? `${s.artist} · ` : ''}{s.genre}</span>
+            <span class="rack-in mono-label">Im Deck</span>
+          </button>
+        </li>
+      ))}
+    </ul>
+  </div>
+</div>
+
+<script>
+  import { initTapeDeck } from '../scripts/tapedeck';
+  document.querySelectorAll<HTMLElement>('[data-tapedeck]').forEach(initTapeDeck);
+</script>
+
+<style>
+  /* ── Bühne & 3D ── */
+  .deck-stage { perspective: 1600px; perspective-origin: 50% 0%; pointer-events: none; }
+  .deck-tilt { transform-style: preserve-3d; pointer-events: none; }
+  .deck {
+    --rx: -7deg; --ry: 0deg;
+    position: relative;
+    pointer-events: auto;
+    transform-style: preserve-3d;
+    transform: rotateX(var(--rx)) rotateY(var(--ry));
+    transition: transform 0.5s cubic-bezier(0.2, 0.8, 0.2, 1);
+    border-radius: 10px;
+  }
+  @media (min-width: 768px) { .deck { --rx: -11deg; } }
+  .deck.is-tilting { transition: transform 0.12s linear; }
+  /* Oberseite des Geräts (sichtbare Tiefe) */
+  .deck-top {
+    position: absolute; left: 0; right: 0; bottom: 100%; height: 34px;
+    transform-origin: bottom; transform: rotateX(90deg);
+    border-radius: 8px 8px 0 0;
+    background:
+      repeating-linear-gradient(90deg, rgb(0 0 0 / 0.5) 0 2px, transparent 2px 9px) center 40% / 46% 9px no-repeat,
+      linear-gradient(180deg, #2b2622, #1a1714);
+  }
+  @supports (animation-timeline: view()) {
+    @media (prefers-reduced-motion: no-preference) {
+      .deck-tilt { animation: deck-in linear both; animation-timeline: view(); animation-range: entry 0% cover 35%; }
+      @keyframes deck-in {
+        from { transform: rotateX(-34deg) translateY(60px) scale(0.94); opacity: 0.4; }
+        to { transform: none; opacity: 1; }
+      }
+    }
+  }
+  /* Front: gebürstetes Metall mit Holzwangen (70s Hi-Fi) */
+  .deck-face {
+    position: relative;
+    padding: 16px 16px 18px;
+    border-radius: 10px;
+    border-left: 14px solid #4a2c18;
+    border-right: 14px solid #4a2c18;
+    border-image: repeating-linear-gradient(180deg, #4b2d19 0 7px, #5a3720 7px 11px, #432816 11px 19px, #553420 19px 23px) 1 14;
+    background:
+      linear-gradient(180deg, rgb(255 255 255 / 0.06), transparent 18%, transparent 80%, rgb(0 0 0 / 0.35)),
+      repeating-linear-gradient(90deg, rgb(255 255 255 / 0.025) 0 1px, transparent 1px 3px),
+      #1c1916;
+    box-shadow:
+      inset 0 1px 0 rgb(255 255 255 / 0.08),
+      0 2px 0 #0b0a09,
+      0 30px 60px -20px rgb(0 0 0 / 0.9),
+      0 60px 120px -40px rgb(230 169 43 / 0.12);
+  }
+  @media (min-width: 768px) { .deck-face { padding: 22px 26px 26px; border-left-width: 22px; border-right-width: 22px; border-image-width: 1 22px; } }
+
+  /* ── Kassettenfach ── */
+  .bay {
+    position: relative; aspect-ratio: 400 / 268; overflow: hidden;
+    border-radius: 8px; padding: 4.5% 5% 0;
+    background: radial-gradient(ellipse at 50% 120%, #2a2420, #0b0a09 70%);
+    box-shadow: inset 0 0 0 2px #000, inset 0 10px 24px rgb(0 0 0 / 0.9), 0 1px 0 rgb(255 255 255 / 0.07);
+  }
+  .bay-cassette { position: relative; will-change: transform; }
+  .bay-glass {
+    position: absolute; inset: 0; pointer-events: none; border-radius: 8px;
+    background:
+      linear-gradient(115deg, rgb(255 255 255 / 0.13) 0%, transparent 28%, transparent 62%, rgb(255 255 255 / 0.05) 70%, transparent 76%),
+      linear-gradient(180deg, transparent 70%, rgb(0 0 0 / 0.55));
+    box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.06);
+  }
+  .bay-loading {
+    position: absolute; left: 50%; bottom: 10px; transform: translateX(-50%);
+    padding: 4px 10px; background: rgb(0 0 0 / 0.75); color: var(--color-gold); white-space: nowrap;
+  }
+
+  /* Bandposition als Band mit Tonkopf */
+  .tape-range { -webkit-appearance: none; appearance: none; width: 100%; height: 28px; background: transparent; cursor: pointer; }
+  .tape-range::-webkit-slider-runnable-track {
+    height: 8px; border-radius: 1px;
+    background: linear-gradient(90deg, var(--color-gold) var(--p, 0%), #6b4528 var(--p, 0%));
+    box-shadow: inset 0 1px 2px rgb(0 0 0 / 0.6), 0 0 0 1px #000, 0 1px 0 1px rgb(255 255 255 / 0.06);
+  }
+  .tape-range::-moz-range-track { height: 8px; background: #6b4528; }
+  .tape-range::-moz-range-progress { height: 8px; background: var(--color-gold); }
+  .tape-range::-webkit-slider-thumb {
+    -webkit-appearance: none; width: 14px; height: 26px; margin-top: -9px; border-radius: 2px;
+    background: linear-gradient(90deg, #cfc6b3, #f2ecdf 45%, #a89f8c); box-shadow: 0 2px 4px rgb(0 0 0 / 0.6);
+  }
+  .tape-range::-moz-range-thumb { width: 14px; height: 26px; border: 0; border-radius: 2px; background: #e8e1d2; }
+
+  /* ── VU ── */
+  .vu { padding: 5px; border-radius: 6px; background: #0b0a09; box-shadow: inset 0 2px 6px #000, 0 1px 0 rgb(255 255 255 / 0.06); }
+  .vu-glow { opacity: 0.15; transition: opacity 0.6s; }
+  .tapedeck.is-on .vu-glow { opacity: 1; }
+  [data-peak].on { fill: #ff4a2e; filter: drop-shadow(0 0 4px #ff4a2e); }
+
+  /* ── Zählwerk ── */
+  .counter {
+    display: flex; flex-direction: column; justify-content: space-between; gap: 6px;
+    padding: 10px 12px; border-radius: 6px; background: #0b0a09; box-shadow: inset 0 2px 6px #000;
+  }
+  .counter-digits { display: flex; align-items: center; gap: 3px; font-family: var(--font-mono); font-size: 1.6rem; line-height: 1; }
+  .digit { display: inline-block; height: 1.2em; width: 0.9em; overflow: hidden; border-radius: 2px; background: linear-gradient(180deg, #0a0909, #2b2723 50%, #0a0909); color: #f2ecdf; text-align: center; }
+  .digit-strip { display: flex; flex-direction: column; transition: transform 0.25s cubic-bezier(0.3, 1.4, 0.5, 1); }
+  .digit-strip > span { height: 1.2em; line-height: 1.2em; }
+  .counter-colon { color: var(--color-gold); }
+
+  /* ── Umschalter ── */
+  .monitor { flex: 1; display: flex; flex-direction: column; gap: 6px; padding: 10px 12px; border-radius: 6px; background: #0b0a09; box-shadow: inset 0 2px 6px #000; text-align: left; cursor: pointer; }
+  .monitor-track { position: relative; display: grid; grid-template-columns: 1fr 1fr; min-height: 44px; border-radius: 4px; background: #24201c; box-shadow: inset 0 2px 4px #000; }
+  .monitor-opt { position: relative; z-index: 1; display: flex; align-items: center; justify-content: center; gap: 7px; font-weight: 800; font-size: 0.8rem; letter-spacing: 0.1em; text-transform: uppercase; color: var(--color-khaki); transition: color 0.2s; }
+  .monitor-knob {
+    position: absolute; top: 3px; bottom: 3px; left: 3px; width: calc(50% - 3px); border-radius: 3px;
+    background: linear-gradient(180deg, #4a423a, #2c2621); box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.15), 0 2px 4px rgb(0 0 0 / 0.6);
+    transform: translateX(100%); transition: transform 0.22s cubic-bezier(0.3, 1.3, 0.5, 1);
+  }
+  .monitor[aria-checked='false'] .monitor-knob { transform: translateX(0); }
+  .monitor[aria-checked='true'] [data-opt='fertig'], .monitor[aria-checked='false'] [data-opt='roh'] { color: var(--color-bone); }
+  .monitor[aria-checked='true'] .led-gold { background: var(--color-gold); box-shadow: 0 0 8px var(--color-gold); }
+  .monitor[aria-checked='false'] .led-red { background: #ff4a2e; box-shadow: 0 0 8px #ff4a2e; }
+
+  .led { display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: #2a2420; box-shadow: inset 0 1px 1px rgb(0 0 0 / 0.6); }
+  .tapedeck.is-on [data-led-power] { background: #ff4a2e; box-shadow: 0 0 10px #ff4a2e; }
+
+  /* ── Laufwerkstasten (Piano-Keys, rasten bei Play ein) ── */
+  .transport { margin-top: 4px; display: grid; grid-template-columns: 1fr 1.6fr 1fr 1fr; gap: 6px; padding: 6px; border-radius: 6px; background: #0b0a09; box-shadow: inset 0 2px 6px #000; }
+  @media (min-width: 768px) { .transport { margin-top: auto; } }
+  .tkey {
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; min-height: 58px;
+    border-radius: 3px; color: var(--color-bone);
+    background: linear-gradient(180deg, #e9e2d3, #c9c0ae);
+    color: #1c1916;
+    box-shadow: inset 0 1px 0 #fff, inset 0 -6px 0 #a59c89, 0 4px 0 #050404, 0 6px 10px rgb(0 0 0 / 0.5);
+    transition: transform 80ms, box-shadow 80ms;
+    font-family: var(--font-mono); font-size: 0.65rem; letter-spacing: 0.12em; text-transform: uppercase; font-weight: 500;
+  }
+  .tkey svg { width: 20px; height: 20px; fill: currentColor; }
+  .tkey:active, .tkey[aria-pressed='true'] {
+    transform: translateY(3px);
+    box-shadow: inset 0 1px 0 #fff, inset 0 -3px 0 #a59c89, 0 1px 0 #050404, 0 2px 4px rgb(0 0 0 / 0.5);
+  }
+  .tkey-play { background: linear-gradient(180deg, #f0b83c, #d39722); box-shadow: inset 0 1px 0 #ffe2a1, inset 0 -6px 0 #a8741a, 0 4px 0 #050404, 0 6px 10px rgb(0 0 0 / 0.5); }
+  .tkey-play:active, .tkey-play[aria-pressed='true'] { box-shadow: inset 0 1px 0 #ffe2a1, inset 0 -3px 0 #a8741a, 0 1px 0 #050404, 0 0 18px rgb(230 169 43 / 0.45); }
+
+  /* ── Regal ── */
+  .rack { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+  @media (min-width: 768px) { .rack { gap: 28px; max-width: 760px; } }
+  .rack-item { position: relative; display: flex; width: 100%; flex-direction: column; align-items: flex-start; gap: 6px; text-align: left; transition: transform 0.25s, opacity 0.25s; }
+  .rack-item :global(svg) { transition: transform 0.25s, filter 0.25s; filter: drop-shadow(0 6px 8px rgb(0 0 0 / 0.5)); }
+  .rack-item:hover :global(svg) { transform: translateY(-4px) rotate(-1.5deg); }
+  .rack-title { font-weight: 800; font-size: 0.95rem; line-height: 1.15; }
+  .rack-in { display: none; position: absolute; top: 8%; left: 50%; transform: translateX(-50%) rotate(-6deg); padding: 3px 8px; background: var(--color-gold); color: var(--color-asphalt); white-space: nowrap; }
+  .rack-item[aria-pressed='true'] :global(svg) { opacity: 0.28; transform: none; filter: grayscale(0.6); }
+  .rack-item[aria-pressed='true'] .rack-in { display: block; }
+  @media (max-width: 480px) { .rack-title { font-size: 0.8rem; } }
+</style>

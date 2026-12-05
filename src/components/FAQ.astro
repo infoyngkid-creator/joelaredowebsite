@@ -1,14 +1,17 @@
 ---
 import { faq } from '../data/faq';
 ---
-<div class="divide-y divide-bone/10 border-y border-bone/10">
-  {faq.map((f) => (
-    <details class="group">
-      <summary class="flex min-h-14 cursor-pointer list-none items-center justify-between gap-4 py-4 text-lg font-semibold hover:text-gold [&::-webkit-details-marker]:hidden">
-        {f.q}
-        <span class="text-2xl text-gold transition-transform group-open:rotate-45" aria-hidden="true">+</span>
+<div class="border-t-2 border-bone/80">
+  {faq.map((f, i) => (
+    <details class="group border-b border-bone/15">
+      <summary class="flex min-h-16 cursor-pointer list-none items-center gap-4 py-5 [&::-webkit-details-marker]:hidden">
+        <span class="font-mono text-xs text-gold">{String(i + 1).padStart(2, '0')}</span>
+        <span class="flex-1 text-lg font-extrabold leading-snug transition-colors group-hover:text-gold md:text-2xl" style="font-stretch:112%">{f.q}</span>
+        <span class="grid size-10 shrink-0 place-items-center border border-bone/30 text-gold transition-transform duration-300 group-open:rotate-45" aria-hidden="true">
+          <svg width="14" height="14" viewBox="0 0 14 14" stroke="currentColor" stroke-width="2"><path d="M7 0v14M0 7h14" /></svg>
+        </span>
       </summary>
-      <p class="pb-6 text-bone/80">{f.a}</p>
+      <p class="max-w-2xl pb-7 pl-8 leading-relaxed text-bone/80 md:text-lg">{f.a}</p>
     </details>
   ))}
 </div>

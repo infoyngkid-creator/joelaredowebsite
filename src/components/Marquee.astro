@@ -1,0 +1,22 @@
+---
+interface Props { items: string[]; class?: string }
+const { items, class: cls = '' } = Astro.props;
+const row = [...items, ...items];
+---
+<div class={`relative z-10 overflow-hidden border-y-2 border-asphalt bg-gold py-3 text-asphalt ${cls}`} aria-hidden="true">
+  <div class="marquee flex w-max">
+    {[0, 1].map(() => (
+      <div class="flex shrink-0 items-center">
+        {row.map((t) => (
+          <span class="display condensed flex items-center px-5 text-2xl md:text-3xl" style="font-stretch:75%">
+            {t}<span class="ml-10 text-oxblood">✦</span>
+          </span>
+        ))}
+      </div>
+    ))}
+  </div>
+</div>
+<style>
+  .marquee { animation: marquee 38s linear infinite; }
+  @media (prefers-reduced-motion: reduce) { .marquee { animation: none; } }
+</style>

@@ -1,0 +1,76 @@
+---
+/**
+ * Kassette als SVG (Maße wie eine echte Compact Cassette, 100 × 64 mm).
+ * Im Deck werden Spulen (data-reel) gedreht und Bandwickel (data-pack) per JS vergrößert/verkleinert.
+ */
+import type { Sample } from '../data/samples';
+interface Props { sample: Sample; index: number; class?: string; mini?: boolean }
+const { sample, index, class: cls = '', mini = false } = Astro.props;
+
+const shells = {
+  smoke: { shell: '#1d1a18', edge: '#3a342e', label: '#E8DFCC', stripe: '#7C241D', ink: '#1f2c44', bottom: '#2a2521' },
+  bone: { shell: '#d6ccb4', edge: '#b9ab8c', label: '#f4eedf', stripe: '#E6A92B', ink: '#1f2c44', bottom: '#c3b697' },
+  dusk: { shell: '#2c3d54', edge: '#4a6185', label: '#E8DFCC', stripe: '#E6A92B', ink: '#7C241D', bottom: '#253447' },
+} as const;
+const c = shells[sample.shell ?? (['smoke', 'bone', 'dusk'] as const)[index % 3]];
+const uid = `c${index}${mini ? 'm' : ''}`;
+// Titel passt sich der Länge an (Handschrift ~0,62 em pro Zeichen, 276 Einheiten Platz)
+const titleSize = Math.min(26, Math.round(276 / (Math.max(1, sample.title.length) * 0.62)));
+const teeth = [0, 60, 120, 180, 240, 300];
+const screws = [[16, 16], [384, 16], [16, 240], [384, 240], [200, 226]];
+---
+<svg viewBox="0 0 400 256" class={cls} role="img" aria-label={`Kassette: ${sample.title}`} data-cassette={index}>
+  <defs>
+    <clipPath id={`${uid}-win`}><rect x="108" y="104" width="184" height="58" rx="9" /></clipPath>
+    <linearGradient id={`${uid}-gloss`} x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#fff" stop-opacity=".16" />
+      <stop offset=".45" stop-color="#fff" stop-opacity="0" />
+      <stop offset=".55" stop-color="#fff" stop-opacity=".06" />
+      <stop offset="1" stop-color="#fff" stop-opacity="0" />
+    </linearGradient>
+  </defs>
+  <!-- Gehäuse -->
+  <rect x="2" y="2" width="396" height="252" rx="14" fill={c.shell} stroke={c.edge} stroke-width="3" />
+  <rect x="10" y="10" width="380" height="236" rx="10" fill="none" stroke={c.edge} stroke-opacity=".5" />
+  {screws.map(([x, y]) => (
+    <g>
+      <circle cx={x} cy={y} r="6" fill={c.edge} />
+      <path d={`M${x - 3.5} ${y}h7M${x} ${y - 3.5}v7`} stroke={c.shell} stroke-width="1.5" />
+    </g>
+  ))}
+  <!-- Etikett -->
+  <rect x="26" y="22" width="348" height="150" rx="6" fill={c.label} />
+  <rect x="26" y="36" width="348" height="9" fill={c.stripe} />
+  <text x="44" y="88" font-family="Archivo, sans-serif" font-weight="900" font-size="34" font-stretch="125%" fill={c.stripe}>A</text>
+  <text x="80" y="82" font-family="'Permanent Marker', cursive" font-size={titleSize} fill={c.ink}>{sample.title}</text>
+  <line x1="78" y1="90" x2="356" y2="90" stroke="#000" stroke-opacity=".22" />
+  <text x="38" y="160" font-family="'IBM Plex Mono', monospace" font-size="10" letter-spacing="1.5" fill="#000" fill-opacity=".5">JL STUDIO</text>
+  <text x="362" y="160" text-anchor="end" font-family="'IBM Plex Mono', monospace" font-size="10" letter-spacing="1.5" fill="#000" fill-opacity=".5">C-60</text>
+  <!-- Sichtfenster mit Bandwickeln + Spulen -->
+  <rect x="106" y="102" width="188" height="62" rx="10" fill="#000" fill-opacity=".25" />
+  <g clip-path={`url(#${uid}-win)`}>
+    <rect x="108" y="104" width="184" height="58" fill="#0f0d0c" />
+    <circle data-pack="l" cx="150" cy="133" r="40" fill="#2b1b11" stroke="#3d281a" stroke-width="2" />
+    <circle data-pack="r" cx="250" cy="133" r="26" fill="#2b1b11" stroke="#3d281a" stroke-width="2" />
+    <rect x="108" y="104" width="184" height="58" fill={`url(#${uid}-gloss)`} />
+  </g>
+  {[150, 250].map((x, i) => (
+    <g data-reel={i === 0 ? 'l' : 'r'} transform={`rotate(0 ${x} 133)`}>
+      <circle cx={x} cy="133" r="16" fill="#efe9dc" />
+      <circle cx={x} cy="133" r="10" fill="#0f0d0c" />
+      {teeth.map((a) => (
+        <rect x={x - 2} y="122" width="4" height="5" fill="#efe9dc" transform={`rotate(${a} ${x} 133)`} />
+      ))}
+    </g>
+  ))}
+  <rect x="108" y="104" width="184" height="58" rx="9" fill="none" stroke="#000" stroke-opacity=".45" stroke-width="2" />
+  <!-- Fuß mit Kopf-Öffnungen -->
+  <path d="M88 254 L112 192 H288 L312 254" fill={c.bottom} stroke={c.edge} stroke-width="2" />
+  {[128, 168, 194, 220, 262].map((x, i) => (
+    <rect x={x} y="232" width={i === 2 ? 12 : 10} height="12" rx="2" fill="#0f0d0c" />
+  ))}
+  <text x="30" y="188" font-family="'IBM Plex Mono', monospace" font-size="10" letter-spacing="1.5" fill={c.edge}>TYPE I · NORMAL</text>
+  <text x="370" y="188" text-anchor="end" font-family="'IBM Plex Mono', monospace" font-size="10" letter-spacing="1.5" fill={c.edge}>{String(index + 1).padStart(2, '0')}</text>
+  <!-- Glanz auf dem Gehäuse -->
+  <rect x="2" y="2" width="396" height="252" rx="14" fill={`url(#${uid}-gloss)`} pointer-events="none" />
+</svg>

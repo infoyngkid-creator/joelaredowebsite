@@ -1,42 +1,57 @@
 ---
 import { getService } from '../data/services';
 import BookButton from './BookButton.astro';
+import { site } from '../data/site';
 const songCheck = getService('song-check')!;
 ---
-<section id="start" class="relative flex min-h-[100svh] items-end overflow-hidden pt-16">
+<section id="start" class="relative isolate flex min-h-[100svh] flex-col justify-end overflow-hidden pt-20">
   <!-- Video-Loop: muted, playsinline, Poster. Bei prefers-reduced-motion bleibt nur das Poster. -->
   <video
     id="hero-video"
-    class="absolute inset-0 h-full w-full object-cover"
+    class="absolute inset-0 -z-20 h-full w-full object-cover opacity-70"
     poster="/media/hero-poster.jpg"
-    muted
-    loop
-    playsinline
-    preload="none"
-    aria-hidden="true"
+    muted loop playsinline preload="none" aria-hidden="true"
     data-src="/media/hero.mp4"
   ></video>
-  <div class="absolute inset-0 bg-gradient-to-t from-asphalt via-asphalt/70 to-asphalt/40" aria-hidden="true"></div>
+  <!-- Duotone-Look: Ochsenblut von unten, Asphalt drüber -->
+  <div class="absolute inset-0 -z-10 bg-[radial-gradient(120%_80%_at_80%_100%,rgba(124,36,29,.55),transparent_60%)] mix-blend-screen" aria-hidden="true"></div>
+  <div class="absolute inset-0 -z-10 bg-gradient-to-t from-asphalt via-asphalt/60 to-asphalt/30" aria-hidden="true"></div>
 
-  <div class="relative mx-auto w-full max-w-6xl px-5 pb-16 md:px-8 md:pb-24">
-    <p class="eyebrow mb-5">Mixing · Mastering · A&R <span aria-hidden="true">🐎</span></p>
-    <h1 class="max-w-4xl text-[clamp(3rem,12vw,8.5rem)]">
-      Dein Song.<br /><span class="text-gold">Release-ready.</span>
+  <div class="mx-auto w-full max-w-6xl px-5 md:px-8">
+    <span class="tape mb-6 md:mb-8">Mixing · Mastering · Artist-Support</span>
+    <h1 class="display text-[clamp(3.1rem,13.5vw,10.5rem)] text-bone">
+      Dein<br />Song.
+      <span class="outline-text block text-gold">Release-</span>
+      <span class="block text-gold">ready.</span>
     </h1>
-    <p class="mt-6 max-w-xl text-lg text-bone/85 md:text-xl">
-      Mixing, Mastering & Artist-Support aus Bremen. Online, schnell, fair.
-    </p>
-    <div class="mt-8 flex flex-wrap gap-3">
-      <a href="#pakete" class="btn-gold">Paket wählen</a>
-      <BookButton cta={songCheck.cta} link={songCheck.link} variant="ghost" label={`Song-Check für ${songCheck.price}`} />
+  </div>
+
+  <div class="mx-auto mt-10 w-full max-w-6xl px-5 pb-10 md:px-8 md:pb-14">
+    <div class="grid items-end gap-8 border-t border-bone/15 pt-6 md:grid-cols-[1fr_auto]">
+      <p class="max-w-md text-lg leading-snug text-bone/85 md:text-xl">
+        Mixing, Mastering & Artist-Support aus {site.city}. <span class="text-bone">Online, schnell, fair.</span>
+      </p>
+      <div class="relative flex flex-wrap items-center gap-3">
+        <a href="#pakete" class="key-gold">Paket wählen</a>
+        <BookButton cta={songCheck.cta} link={songCheck.link} variant="dark" label={`Song-Check · ${songCheck.price}`} />
+        <!-- handschriftlicher Hinweis -->
+        <a href="#hoerproben" class="absolute -top-14 right-0 hidden items-end gap-1 font-marker text-lg text-gold md:flex" style="transform:rotate(-4deg)">
+          erst mal reinhören?
+          <svg width="34" height="30" viewBox="0 0 34 30" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M3 3c10 2 19 9 24 22M27 25l-7-3M27 25l2-8" /></svg>
+        </a>
+      </div>
+    </div>
+    <div class="mt-8 flex flex-wrap gap-x-6 gap-y-2 text-khaki">
+      <span class="mono-label flex items-center gap-2"><span class="inline-block size-2 animate-pulse rounded-full bg-[#ff4a2e]"></span>Rec · {site.city}</span>
+      <span class="mono-label">Logic Pro X · Waves</span>
+      <span class="mono-label">Alle Preise ohne MwSt. (§ 19 UStG)</span>
     </div>
   </div>
 </section>
 
 <script>
   const v = document.getElementById('hero-video') as HTMLVideoElement | null;
-  const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  if (v && !reduce && v.dataset.src) {
+  if (v && !window.matchMedia('(prefers-reduced-motion: reduce)').matches && v.dataset.src) {
     v.src = v.dataset.src;
     v.play().catch(() => {});
   }

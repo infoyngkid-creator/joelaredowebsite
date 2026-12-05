@@ -1,34 +1,40 @@
 ---
+/** Eine Zeile der Preisliste (wie eine gedruckte Rate-Card / Saloon-Preistafel). */
 import type { Service } from '../data/services';
 import BookButton from './BookButton.astro';
-interface Props { service: Service }
-const { service: s } = Astro.props;
-const [pre, post] = (() => {
-  // "ab /Monat" → "ab" vor dem Preis, "/Monat" danach
-  const note = s.priceNote ?? '';
-  const m = note.match(/^(ab)?\s*(.*)$/)!;
-  return [m[1] ?? '', m[2] ?? ''];
-})();
+interface Props { service: Service; n: number }
+const { service: s, n } = Astro.props;
+const note = s.priceNote ?? '';
+const m = note.match(/^(ab)?\s*(.*)$/)!;
+const pre = m[1] ?? '';
+const post = m[2] ?? '';
 ---
-<article
-  class:list={[
-    'relative flex flex-col border p-6 transition-colors',
-    s.highlight ? 'border-gold bg-gold/5' : 'border-bone/15 bg-dusk/20 hover:border-bone/35',
-  ]}
->
-  {s.highlight && (
-    <span class="absolute -top-3 left-6 bg-gold px-2 py-1 text-xs font-black tracking-widest text-asphalt uppercase">Beliebt</span>
-  )}
-  <h3 class="text-2xl">{s.name}</h3>
-  <p class="mt-4 flex items-baseline gap-1.5">
-    {pre && <span class="text-sm text-khaki">{pre}</span>}
-    <span class="font-display text-4xl font-black text-gold">{s.price}</span>
-    {post && <span class="text-sm text-khaki">{post}</span>}
-  </p>
-  <ul class="mt-5 flex-1 space-y-2 text-sm text-bone/85">
-    {s.bullets.map((b) => (
-      <li class="flex gap-2"><span class="text-gold" aria-hidden="true">✦</span><span>{b}</span></li>
-    ))}
-  </ul>
-  <BookButton cta={s.cta} link={s.link} class="mt-6 w-full" variant={s.highlight ? 'gold' : 'ghost'} />
+<article class:list={['group relative grid gap-4 py-7 md:grid-cols-[1fr_auto] md:items-center md:gap-10', s.highlight && 'highlight']}>
+  {s.highlight && <span class="stamp absolute -top-1 right-2 text-oxblood md:right-auto md:-left-3 md:-top-3">Beliebt</span>}
+  <div>
+    <div class="flex flex-wrap items-baseline gap-x-3 gap-y-1">
+      <span class="font-mono text-xs text-ink">{String(n).padStart(2, '0')}</span>
+      <h4 class="display min-w-0 text-[1.3rem] leading-none [font-stretch:105%] sm:text-[1.55rem] sm:[font-stretch:125%] md:text-4xl">{s.name}</h4>
+      <span class="leader mb-1.5 hidden min-w-8 flex-1 sm:block" aria-hidden="true"></span>
+      <p class="ml-auto shrink-0 whitespace-nowrap sm:ml-0">
+        {pre && <span class="font-mono text-xs text-ink">{pre} </span>}
+        <span class="display text-[1.3rem] leading-none text-oxblood sm:text-[1.55rem] md:text-4xl">{s.price}</span>
+        {post && <span class="font-mono text-xs text-ink"> {post}</span>}
+      </p>
+    </div>
+    <p class="mt-3 pl-8 font-mono text-[0.8rem] leading-relaxed text-ink">
+      {s.bullets.map((b, i) => <>{i > 0 && <span class="px-1.5 text-oxblood">/</span>}{b}</>)}
+    </p>
+  </div>
+  <div class="pl-8 md:pl-0">
+    <BookButton cta={s.cta} link={s.link} variant={s.highlight ? 'gold' : 'ink'} class="w-full md:w-52" />
+  </div>
 </article>
+<style>
+  .leader { border-bottom: 2px dotted rgb(20 18 16 / 0.35); }
+  .highlight::before {
+    content: ''; position: absolute; inset: 0 -1.25rem; z-index: -1;
+    background: rgb(230 169 43 / 0.22);
+    clip-path: polygon(0 4%, 100% 0, 99.5% 96%, 0.5% 100%);
+  }
+</style>

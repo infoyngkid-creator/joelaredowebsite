@@ -12,7 +12,7 @@ interface Props {
   cta: Service['cta'];
   link: string;
   label?: string;
-  variant?: 'gold' | 'ghost';
+  variant?: 'gold' | 'dark' | 'ink';
   class?: string;
 }
 const { cta, link, label, variant = 'gold', class: cls = '' } = Astro.props;
@@ -21,10 +21,10 @@ const isStripeReady = cta === 'stripe' && /^https:\/\//.test(link);
 const isCalReady = cta !== 'stripe' && site.calActive && /^[\w-]+\/[\w-]+$/.test(link);
 const ready = isStripeReady || isCalReady;
 const text = label ?? (cta === 'stripe' ? 'Jetzt buchen' : cta === 'cal-free' ? 'Erstgespräch buchen' : 'Termin buchen');
-const classes = `${variant === 'gold' ? 'btn-gold' : 'btn-ghost'} ${cls}`;
+const classes = `${variant === 'gold' ? 'key-gold' : variant === 'ink' ? 'key-ink' : 'key-dark'} ${cls}`;
 ---
 {!ready && (
-  <button type="button" class={classes} disabled aria-disabled="true">{label ? `${label} · bald` : 'Bald verfügbar'}</button>
+  <button type="button" class={`key-off ${cls}`} disabled aria-disabled="true">{label ? `${label} · bald` : 'Bald verfügbar'}</button>
 )}
 {isStripeReady && <a href={link} class={classes}>{text}</a>}
 {isCalReady && (

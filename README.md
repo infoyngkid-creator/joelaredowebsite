@@ -21,10 +21,16 @@ npm run build    # baut nach dist/
 - **Cal.com:** Wenn dein Konto + alle Event-Typen (`session-60`, `song-check`, `release-plan`, `erstcall`) angelegt sind, in `src/data/site.ts` `calActive: true` setzen. Weicht dein Benutzername von `joelaredo` ab, die Links in `services.ts` anpassen.
 - Solange ein Link fehlt, zeigt der Button automatisch „Bald verfügbar“.
 
-## So tauschst du eine Hörprobe
-1. Zwei MP3s (128–192 kbps) nach `public/audio/`: `songname-roh.mp3` und `songname-fertig.mp3` (gleiche Länge, gleicher Start!).
-2. In `src/data/samples.ts` Eintrag anpassen: `slug: 'songname'`, Titel, Künstler, Genre.
+## So tauschst du eine Hörprobe (Tape-Deck)
+1. Zwei MP3s (128–192 kbps) nach `public/audio/`: `songname-roh.mp3` und `songname-fertig.mp3`.
+   - **Gleiche Länge, exakt gleicher Start** – sonst springt der Song beim Umschalten.
+   - Am besten nur einen **Ausschnitt von 30–60 Sek.** (z. B. die Hook): Das Deck lädt die Datei komplett, bevor es losgeht.
+   - **Roh nicht künstlich lauter machen:** Die VU-Meter zeigen den echten Pegel – der Unterschied ist Teil der Show.
+2. In `src/data/samples.ts` Eintrag anpassen: `slug: 'songname'`, Titel (steht handschriftlich auf der Kassette), Künstler, Genre, Kassettenfarbe (`smoke`, `bone` oder `dusk`).
 3. Nur Songs mit Erlaubnis der Künstler.
+
+## Farben & Schriften
+Alle Farben und Schriften stehen ganz oben in `src/styles/global.css` (Block `@theme static`).
 
 ## Bilder, Video, Schrift
 - Hero-Video: `public/media/hero.mp4` (kurz, stumm, < 5 MB) + Standbild `public/media/hero-poster.jpg` ersetzen.

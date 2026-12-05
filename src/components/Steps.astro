@@ -1,17 +1,29 @@
 ---
 const steps = [
-  { t: 'Buchen & zahlen', d: 'Paket wählen und sicher über Stripe bezahlen. Du bekommst sofort eine Bestätigung.' },
-  { t: 'Spuren schicken', d: 'Deine Dateien per WeTransfer oder Google Drive an mich – die Anleitung kommt direkt nach der Zahlung.' },
-  { t: 'Vorschau & Feedback', d: 'Du hörst die erste Version und sagst mir, was noch anders soll. Korrekturen sind im Paket drin.' },
-  { t: 'Fertige Datei', d: 'Du bekommst deinen Song release-ready als WAV-Datei – bereit für Spotify & Co.' },
+  { t: 'Buchen & zahlen', d: 'Paket wählen und sicher über Stripe bezahlen. Die Bestätigung kommt per Mail.' },
+  { t: 'Spuren schicken', d: 'Deine Dateien per WeTransfer oder Google Drive an mich – die Anleitung bekommst du direkt nach der Zahlung.' },
+  { t: 'Vorschau & Feedback', d: 'Du hörst die erste Version und sagst mir, was anders soll. Korrekturen sind im Paket drin.' },
+  { t: 'Fertige Datei', d: 'Dein Song kommt release-ready als WAV-Datei – bereit für Spotify & Co.' },
 ];
 ---
-<ol class="grid gap-px overflow-hidden border border-bone/10 bg-bone/10 sm:grid-cols-2 lg:grid-cols-4">
+<ol class="steps relative grid gap-10 md:grid-cols-4 md:gap-6">
+  <div class="tape-line" aria-hidden="true"></div>
   {steps.map((s, i) => (
-    <li class="bg-asphalt p-6">
-      <span class="font-display text-5xl font-black text-gold" aria-hidden="true">{String(i + 1).padStart(2, '0')}</span>
-      <h3 class="mt-4 text-xl">{s.t}</h3>
-      <p class="mt-2 text-sm text-bone/80">{s.d}</p>
+    <li class="relative pl-14 md:pl-0 md:pt-16">
+      <span class="cue" aria-hidden="true">{String(i + 1).padStart(2, '0')}</span>
+      <h3 class="display text-xl md:text-2xl">{s.t}</h3>
+      <p class="mt-2 text-[0.95rem] leading-relaxed text-bone/75">{s.d}</p>
     </li>
   ))}
 </ol>
+<style>
+  /* Band, das durch alle Schritte läuft */
+  .tape-line { position: absolute; left: 19px; top: 6px; bottom: 6px; width: 10px; background: linear-gradient(90deg, #3d281a, #2b1b11 50%, #3d281a); box-shadow: 0 0 0 1px #000; }
+  @media (min-width: 768px) { .tape-line { left: 0; right: 0; top: 18px; bottom: auto; width: auto; height: 10px; background: linear-gradient(180deg, #3d281a, #2b1b11 50%, #3d281a); } }
+  .cue {
+    position: absolute; left: 0; top: -4px; display: grid; place-items: center; width: 48px; height: 40px;
+    font-family: var(--font-mono); font-weight: 500; font-size: 1rem; color: #f2ecdf;
+    background: linear-gradient(180deg, #0a0909, #2b2723 50%, #0a0909); border: 2px solid var(--color-gold); border-radius: 3px;
+  }
+  @media (min-width: 768px) { .cue { top: 2px; } }
+</style>

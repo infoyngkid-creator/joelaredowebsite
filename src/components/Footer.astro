@@ -9,28 +9,34 @@ const legal = [
   { href: '/widerruf', label: 'Widerruf' },
 ];
 ---
-<footer class="border-t border-bone/10 bg-asphalt">
-  <div class="mx-auto grid max-w-6xl gap-8 px-5 py-12 md:grid-cols-3 md:px-8">
+<footer class="relative overflow-hidden border-t border-bone/10 bg-tar">
+  <div class="mx-auto grid max-w-6xl gap-10 px-5 pt-16 pb-10 md:grid-cols-[1.4fr_1fr_1fr] md:px-8">
     <div>
-      <p class="font-display text-xl font-black uppercase">Joe Laredo <span class="text-gold">Studio</span> <span aria-hidden="true">🐎</span></p>
-      <p class="mt-2 text-sm text-khaki">Mixing · Mastering · A&R – {site.city}</p>
+      <span class="tape">Fragen? Einfach schreiben.</span>
+      <a href={`mailto:${site.email}`} class="mt-5 block break-all text-xl font-extrabold text-bone underline decoration-gold decoration-2 underline-offset-[6px] hover:text-gold md:text-2xl">{site.email}</a>
     </div>
     <nav aria-label="Rechtliches">
-      <ul class="grid grid-cols-2 gap-x-4 text-sm">
+      <p class="mono-label mb-2 text-khaki">Rechtliches</p>
+      <ul>
         {legal.map((l) => <li><a href={l.href} class="inline-flex min-h-11 items-center hover:text-gold">{l.label}</a></li>)}
       </ul>
     </nav>
-    <div class="text-sm">
-      <p>Kontakt: <a href={`mailto:${site.email}`} class="inline-flex min-h-11 items-center text-gold underline underline-offset-4">{site.email}</a></p>
-      <p class="flex gap-4">
-        <a href={site.social.instagram} target="_blank" rel="noopener" class="inline-flex min-h-11 items-center hover:text-gold">Instagram</a>
-        <a href={site.social.tiktok} target="_blank" rel="noopener" class="inline-flex min-h-11 items-center hover:text-gold">TikTok</a>
-        <a href={site.social.epk} target="_blank" rel="noopener" class="inline-flex min-h-11 items-center hover:text-gold">EPK</a>
-      </p>
+    <div>
+      <p class="mono-label mb-2 text-khaki">Folgen</p>
+      <ul>
+        <li><a href={site.social.instagram} target="_blank" rel="noopener" class="inline-flex min-h-11 items-center hover:text-gold">Instagram ↗</a></li>
+        <li><a href={site.social.tiktok} target="_blank" rel="noopener" class="inline-flex min-h-11 items-center hover:text-gold">TikTok ↗</a></li>
+        <li><a href={site.social.epk} target="_blank" rel="noopener" class="inline-flex min-h-11 items-center hover:text-gold">EPK / Filme ↗</a></li>
+      </ul>
     </div>
   </div>
-  <div class="mx-auto max-w-6xl border-t border-bone/10 px-5 py-6 text-xs text-khaki md:px-8">
+  <div class="footer-word display pointer-events-none select-none px-3 text-center text-[17.5vw] leading-[0.8] text-soot md:text-[16.5vw]" aria-hidden="true" data-word="Laredo"></div>
+  <div class="mx-auto flex max-w-6xl flex-col gap-1 px-5 py-6 font-mono text-[0.7rem] text-khaki md:flex-row md:justify-between md:px-8">
     <p>{vat}</p>
-    <p class="mt-1">© {year} {site.name}</p>
+    <p>© {year} {site.name} · {site.city} <span aria-hidden="true">🐎</span></p>
   </div>
 </footer>
+
+<style>
+  .footer-word::before { content: attr(data-word); }
+</style>

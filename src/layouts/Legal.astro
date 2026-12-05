@@ -5,8 +5,8 @@ const { title, heading, description } = Astro.props;
 ---
 <Base title={`${title} – Joe Laredo Studio`} description={description} noindex>
   <div class="section pt-32 md:pt-36">
-    <p class="eyebrow mb-3">Rechtliches</p>
-    <h1 class="mb-10 text-4xl md:text-6xl">{heading}</h1>
+    <p class="tape mb-5">Rechtliches</p>
+    <h1 class="display mb-10 text-[clamp(2.2rem,8vw,4.5rem)]">{heading}</h1>
     <div class="prose-legal">
       <slot />
     </div>
