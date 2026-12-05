@@ -1,0 +1,80 @@
+---
+/**
+ * Ein Button für alle Buchungen:
+ *  - stripe   → Payment Link im selben Tab
+ *  - cal / cal-free → Cal.com-Popup (Skript lädt erst beim Klick)
+ *  - Platzhalter / leer / Cal nicht aktiv → deaktiviert „Bald verfügbar“
+ */
+import { site } from '../data/site';
+import type { Service } from '../data/services';
+
+interface Props {
+  cta: Service['cta'];
+  link: string;
+  label?: string;
+  variant?: 'gold' | 'ghost';
+  class?: string;
+}
+const { cta, link, label, variant = 'gold', class: cls = '' } = Astro.props;
+
+const isStripeReady = cta === 'stripe' && /^https:\/\//.test(link);
+const isCalReady = cta !== 'stripe' && site.calActive && /^[\w-]+\/[\w-]+$/.test(link);
+const ready = isStripeReady || isCalReady;
+const text = label ?? (cta === 'stripe' ? 'Jetzt buchen' : cta === 'cal-free' ? 'Erstgespräch buchen' : 'Termin buchen');
+const classes = `${variant === 'gold' ? 'btn-gold' : 'btn-ghost'} ${cls}`;
+---
+{!ready && (
+  <button type="button" class={classes} disabled aria-disabled="true">{label ? `${label} · bald` : 'Bald verfügbar'}</button>
+)}
+{isStripeReady && <a href={link} class={classes}>{text}</a>}
+{isCalReady && (
+  <button type="button" class={classes} data-cal-book={link} data-cal-origin={site.calOrigin}>{text}</button>
+)}
+
+<script>
+  // Cal.com-Embed erst nach Klick laden (Datenschutz + Performance).
+  type CalFn = ((...args: unknown[]) => void) & { q?: unknown[]; loaded?: boolean; ns?: Record<string, unknown> };
+  declare global { interface Window { Cal?: CalFn } }
+
+  let loading: Promise<void> | null = null;
+  function loadCal(origin: string): Promise<void> {
+    if (loading) return loading;
+    loading = new Promise((resolve, reject) => {
+      // Offizieller Cal.com-Embed-Loader (gekürzt): legt eine Warteschlange an, bis embed.js geladen ist.
+      const C = window as Window;
+      const cal: CalFn = function (...args: unknown[]) {
+        (cal.q = cal.q || []).push(args);
+      } as CalFn;
+      cal.ns = {};
+      C.Cal = cal;
+      const s = document.createElement('script');
+      s.src = 'https://app.cal.com/embed/embed.js';
+      s.async = true;
+      s.onload = () => resolve();
+      s.onerror = () => reject(new Error('Cal.com konnte nicht geladen werden'));
+      document.head.appendChild(s);
+      cal('init', { origin });
+      cal('ui', { theme: 'dark', cssVarsPerTheme: { dark: { 'cal-brand': '#E6A92B' } }, hideEventTypeDetails: false });
+    });
+    return loading;
+  }
+
+  document.addEventListener('click', async (e) => {
+    const btn = (e.target as HTMLElement).closest<HTMLButtonElement>('[data-cal-book]');
+    if (!btn) return;
+    const calLink = btn.dataset.calBook!;
+    const origin = btn.dataset.calOrigin!;
+    const label = btn.textContent;
+    btn.textContent = 'Lädt …';
+    try {
+      const p = loadCal(origin);
+      window.Cal!('modal', { calLink, config: { layout: 'month_view' } });
+      await p;
+    } catch {
+      // Fallback: Buchungsseite direkt öffnen
+      window.location.href = `https://cal.com/${calLink}`;
+    } finally {
+      btn.textContent = label;
+    }
+  });
+</script>

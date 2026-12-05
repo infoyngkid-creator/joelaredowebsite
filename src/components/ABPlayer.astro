@@ -1,0 +1,137 @@
+---
+/**
+ * Vorher/Nachher-Player: ein Play-Button, Umschalter Roh/Fertig.
+ * Beim Umschalten läuft der Song an derselben Stelle weiter (Position wird übernommen).
+ * Funktioniert auf iPhone Safari (nur ein <audio> spielt gleichzeitig, kein Web-Audio nötig).
+ */
+import type { Sample } from '../data/samples';
+interface Props { sample: Sample }
+const { sample } = Astro.props;
+const base = `/audio/${sample.slug}`;
+---
+<article class="ab-player flex flex-col gap-5 border border-bone/10 bg-dusk/25 p-6" data-ab>
+  <div>
+    <p class="eyebrow">{sample.genre}</p>
+    <h3 class="mt-2 text-2xl">{sample.title}</h3>
+    {sample.artist && <p class="mt-1 text-sm text-khaki">{sample.artist}</p>}
+  </div>
+
+  <audio preload="none" src={`${base}-roh.mp3`} data-version="roh"></audio>
+  <audio preload="none" src={`${base}-fertig.mp3`} data-version="fertig"></audio>
+
+  <div class="flex items-center gap-4">
+    <button type="button" class="flex size-14 shrink-0 items-center justify-center rounded-full bg-gold text-asphalt transition-colors hover:bg-oxblood hover:text-bone" data-play aria-label={`${sample.title} abspielen`}>
+      <svg data-icon-play width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 4v16l13-8z" /></svg>
+      <svg data-icon-pause class="hidden" width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M6 4h4v16H6zM14 4h4v16h-4z" /></svg>
+    </button>
+    <div class="flex-1">
+      <input type="range" min="0" max="1000" value="0" step="1" class="ab-range w-full accent-gold" data-seek aria-label="Position" />
+      <p class="mt-1 text-xs text-khaki tabular-nums"><span data-time>0:00</span> / <span data-dur>–:––</span></p>
+    </div>
+  </div>
+
+  <div class="grid grid-cols-2 border border-bone/20 p-1" role="group" aria-label="Version wählen">
+    <button type="button" class="min-h-11 text-sm font-bold tracking-wider uppercase transition-colors aria-pressed:bg-bone aria-pressed:text-asphalt" data-switch="roh" aria-pressed="false">Roh</button>
+    <button type="button" class="min-h-11 text-sm font-bold tracking-wider uppercase transition-colors aria-pressed:bg-gold aria-pressed:text-asphalt" data-switch="fertig" aria-pressed="true">Fertig</button>
+  </div>
+</article>
+
+<script>
+  const fmt = (t: number) => (isFinite(t) ? `${Math.floor(t / 60)}:${String(Math.floor(t % 60)).padStart(2, '0')}` : '–:––');
+  const players: { pause: () => void }[] = [];
+
+  document.querySelectorAll<HTMLElement>('[data-ab]').forEach((root) => {
+    const audios = Object.fromEntries(
+      [...root.querySelectorAll('audio')].map((a) => [a.dataset.version!, a]),
+    ) as Record<'roh' | 'fertig', HTMLAudioElement>;
+    const playBtn = root.querySelector<HTMLButtonElement>('[data-play]')!;
+    const seek = root.querySelector<HTMLInputElement>('[data-seek]')!;
+    const timeEl = root.querySelector('[data-time]')!;
+    const durEl = root.querySelector('[data-dur]')!;
+    const switches = root.querySelectorAll<HTMLButtonElement>('[data-switch]');
+    let current: 'roh' | 'fertig' = 'fertig';
+    let playing = false;
+    let seeking = false;
+
+    const active = () => audios[current];
+    const setIcon = () => {
+      root.querySelector('[data-icon-play]')!.classList.toggle('hidden', playing);
+      root.querySelector('[data-icon-pause]')!.classList.toggle('hidden', !playing);
+      playBtn.setAttribute('aria-label', playing ? 'Pause' : 'Abspielen');
+    };
+
+    const pause = () => {
+      Object.values(audios).forEach((a) => a.pause());
+      playing = false;
+      setIcon();
+    };
+    const play = async () => {
+      players.forEach((p) => p.pause()); // immer nur eine Hörprobe gleichzeitig
+      Object.values(audios).forEach((a) => (a.preload = 'auto')); // andere Version vorladen → schneller Wechsel
+      playing = true;
+      setIcon();
+      try {
+        await active().play();
+      } catch {
+        playing = false;
+        setIcon();
+      }
+    };
+    players.push({ pause });
+
+    playBtn.addEventListener('click', () => (playing ? pause() : play()));
+
+    switches.forEach((btn) =>
+      btn.addEventListener('click', () => {
+        const next = btn.dataset.switch as 'roh' | 'fertig';
+        if (next === current) return;
+        const from = active();
+        const to = audios[next];
+        const t = from.currentTime;
+        current = next;
+        switches.forEach((b) => b.setAttribute('aria-pressed', String(b === btn)));
+        // Position übernehmen, nahtlos weiterspielen
+        try { to.currentTime = t; } catch { /* Metadaten noch nicht geladen */ }
+        if (playing) {
+          to.play().then(() => {
+            if (Math.abs(to.currentTime - t) > 0.15) to.currentTime = from.currentTime;
+            from.pause();
+          }).catch(() => from.pause());
+        } else {
+          from.pause();
+        }
+      }),
+    );
+
+    Object.values(audios).forEach((a) => {
+      a.addEventListener('loadedmetadata', () => {
+        if (a === active()) durEl.textContent = fmt(a.duration);
+      });
+      a.addEventListener('timeupdate', () => {
+        if (a !== active() || seeking) return;
+        timeEl.textContent = fmt(a.currentTime);
+        if (a.duration) seek.value = String(Math.round((a.currentTime / a.duration) * 1000));
+        durEl.textContent = fmt(a.duration);
+      });
+      a.addEventListener('ended', () => {
+        if (a !== active()) return;
+        pause();
+        Object.values(audios).forEach((x) => (x.currentTime = 0));
+      });
+    });
+
+    seek.addEventListener('input', () => {
+      seeking = true;
+      const a = active();
+      if (a.duration) timeEl.textContent = fmt((Number(seek.value) / 1000) * a.duration);
+    });
+    seek.addEventListener('change', () => {
+      const a = active();
+      if (a.duration) {
+        const t = (Number(seek.value) / 1000) * a.duration;
+        Object.values(audios).forEach((x) => { try { x.currentTime = t; } catch { /* noch nicht geladen */ } });
+      }
+      seeking = false;
+    });
+  });
+</script>

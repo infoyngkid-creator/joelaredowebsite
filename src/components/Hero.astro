@@ -1,0 +1,43 @@
+---
+import { getService } from '../data/services';
+import BookButton from './BookButton.astro';
+const songCheck = getService('song-check')!;
+---
+<section id="start" class="relative flex min-h-[100svh] items-end overflow-hidden pt-16">
+  <!-- Video-Loop: muted, playsinline, Poster. Bei prefers-reduced-motion bleibt nur das Poster. -->
+  <video
+    id="hero-video"
+    class="absolute inset-0 h-full w-full object-cover"
+    poster="/media/hero-poster.jpg"
+    muted
+    loop
+    playsinline
+    preload="none"
+    aria-hidden="true"
+    data-src="/media/hero.mp4"
+  ></video>
+  <div class="absolute inset-0 bg-gradient-to-t from-asphalt via-asphalt/70 to-asphalt/40" aria-hidden="true"></div>
+
+  <div class="relative mx-auto w-full max-w-6xl px-5 pb-16 md:px-8 md:pb-24">
+    <p class="eyebrow mb-5">Mixing · Mastering · A&R <span aria-hidden="true">🐎</span></p>
+    <h1 class="max-w-4xl text-[clamp(3rem,12vw,8.5rem)]">
+      Dein Song.<br /><span class="text-gold">Release-ready.</span>
+    </h1>
+    <p class="mt-6 max-w-xl text-lg text-bone/85 md:text-xl">
+      Mixing, Mastering & Artist-Support aus Bremen. Online, schnell, fair.
+    </p>
+    <div class="mt-8 flex flex-wrap gap-3">
+      <a href="#pakete" class="btn-gold">Paket wählen</a>
+      <BookButton cta={songCheck.cta} link={songCheck.link} variant="ghost" label={`Song-Check für ${songCheck.price}`} />
+    </div>
+  </div>
+</section>
+
+<script>
+  const v = document.getElementById('hero-video') as HTMLVideoElement | null;
+  const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (v && !reduce && v.dataset.src) {
+    v.src = v.dataset.src;
+    v.play().catch(() => {});
+  }
+</script>

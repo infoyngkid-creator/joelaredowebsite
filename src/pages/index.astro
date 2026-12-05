@@ -1,0 +1,111 @@
+---
+import { Image } from 'astro:assets';
+import Base from '../layouts/Base.astro';
+import Hero from '../components/Hero.astro';
+import ABPlayer from '../components/ABPlayer.astro';
+import ServiceCard from '../components/ServiceCard.astro';
+import Steps from '../components/Steps.astro';
+import FAQ from '../components/FAQ.astro';
+import BookButton from '../components/BookButton.astro';
+import { services, categories, vat, extras, erstcallLink } from '../data/services';
+import { samples } from '../data/samples';
+import { site } from '../data/site';
+import portrait from '../assets/placeholder-portrait.jpg';
+---
+<Base jsonLd>
+  <Hero />
+
+  <!-- Vorher / Nachher -->
+  <section id="hoerproben" class="section">
+    <p class="eyebrow">Vorher / Nachher</p>
+    <h2 class="mt-3 text-4xl md:text-6xl">Hör den Unterschied.</h2>
+    <p class="mt-4 max-w-xl text-bone/80">Play drücken, dann zwischen <strong>Roh</strong> und <strong>Fertig</strong> umschalten – der Song läuft an derselben Stelle weiter.</p>
+    <div class="mt-10 grid gap-6 md:grid-cols-3">
+      {samples.map((s) => <ABPlayer sample={s} />)}
+    </div>
+  </section>
+
+  <!-- Pakete -->
+  <section id="pakete" class="section border-t border-bone/10">
+    <p class="eyebrow">Pakete & Preise</p>
+    <h2 class="mt-3 text-4xl md:text-6xl">Wähl dein Paket.</h2>
+    {categories.map((c) => {
+      const list = services.filter((s) => s.category === c.id);
+      return (
+        <div class="mt-14">
+          <div class="mb-6 flex flex-col gap-1 md:flex-row md:items-end md:justify-between">
+            <h3 class="text-2xl text-gold md:text-3xl">{c.title}</h3>
+            <p class="text-sm text-khaki md:max-w-md md:text-right">{c.intro}</p>
+          </div>
+          <div class="grid gap-6 pt-3 sm:grid-cols-2 lg:grid-cols-4">
+            {list.map((s) => <ServiceCard service={s} />)}
+          </div>
+        </div>
+      );
+    })}
+    <div class="mt-12 space-y-1 text-sm text-khaki">
+      <p><strong class="text-bone">Express:</strong> {extras.express}</p>
+      <p>{vat}</p>
+    </div>
+  </section>
+
+  <!-- So läuft's -->
+  <section id="ablauf" class="section border-t border-bone/10">
+    <p class="eyebrow">So läuft’s</p>
+    <h2 class="mb-10 mt-3 text-4xl md:text-6xl">In 4 Schritten fertig.</h2>
+    <Steps />
+  </section>
+
+  <!-- A&R & Management -->
+  <section id="artist" class="relative overflow-hidden border-t border-bone/10 bg-oxblood/15">
+    <div class="section grid gap-10 md:grid-cols-2 md:items-center">
+      <div>
+        <p class="eyebrow">A&R & Management</p>
+        <h2 class="mt-3 text-4xl md:text-6xl">Mehr als nur Sound.</h2>
+        <!-- TODO(Lars): finalen Text schreiben. -->
+        <p class="mt-6 text-bone/85">
+          Ein guter Mix ist die halbe Miete. Die andere Hälfte: Wie bringst du den Song raus, wer hört ihn, und wie baust du dich als Artist auf?
+          Dabei helfe ich dir – ehrlich und praxisnah.
+        </p>
+      </div>
+      <div class="border border-bone/15 bg-asphalt/60 p-6 md:p-8">
+        <p class="text-sm font-bold tracking-widest text-khaki uppercase">Erfahrung</p>
+        <ul class="mt-4 space-y-3">
+          <li class="flex gap-3"><span class="text-gold" aria-hidden="true">🐎</span> Eigene Konzerte organisiert</li>
+          <li class="flex gap-3"><span class="text-gold" aria-hidden="true">🐎</span> Künstlermanagement</li>
+          <li class="flex gap-3"><span class="text-gold" aria-hidden="true">🐎</span> Branding für Artists</li>
+        </ul>
+        <BookButton cta="cal-free" link={erstcallLink} class="mt-8 w-full sm:w-auto" label="Kostenloser Erstcall (20 Min.)" />
+      </div>
+    </div>
+  </section>
+
+  <!-- Über -->
+  <section id="ueber" class="section border-t border-bone/10">
+    <div class="grid gap-10 md:grid-cols-[2fr_3fr] md:items-center">
+      <Image src={portrait} alt="Foto von Joe Laredo (Platzhalter)" widths={[400, 700]} sizes="(min-width: 768px) 40vw, 100vw" class="aspect-[4/5] w-full object-cover" loading="lazy" />
+      <div>
+        <p class="eyebrow">Über mich</p>
+        <h2 class="mt-3 text-4xl md:text-6xl">Joe Laredo.</h2>
+        <!-- TODO(Lars): 3–4 Sätze über dich (finaler Text). -->
+        <p class="mt-6 text-bone/85">
+          Ich bin Joe Laredo – Artist, Filmemacher und Producer aus Bremen. Ich mische und mastere in Logic Pro X mit Waves-Plugins
+          und weiß aus eigener Erfahrung, wie viel ein Release bedeutet. Mein Ziel: dass dein Song so klingt, wie du ihn im Kopf hast.
+        </p>
+        <div class="mt-8 flex flex-wrap gap-3">
+          <a href={site.social.instagram} target="_blank" rel="noopener" class="btn-ghost">Instagram</a>
+          <a href={site.social.tiktok} target="_blank" rel="noopener" class="btn-ghost">TikTok</a>
+          <a href={site.social.epk} target="_blank" rel="noopener" class="btn-ghost">EPK</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- FAQ -->
+  <section id="faq" class="section border-t border-bone/10">
+    <p class="eyebrow">FAQ</p>
+    <h2 class="mb-10 mt-3 text-4xl md:text-6xl">Fragen? Antworten.</h2>
+    <FAQ />
+    <p class="mt-8 text-bone/80">Noch was offen? Schreib mir: <a href={`mailto:${site.email}`} class="text-gold underline underline-offset-4">{site.email}</a></p>
+  </section>
+</Base>

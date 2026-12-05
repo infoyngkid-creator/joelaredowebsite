@@ -1,0 +1,24 @@
+---
+import Legal from '../layouts/Legal.astro';
+const sections = [
+  { h: 'Verantwortlicher', note: 'Name, Anschrift, E-Mail (wie im Impressum).' },
+  { h: 'Hosting: Cloudflare Pages', note: 'Cloudflare, Inc. – Server-Logfiles, IP-Adressen, Drittlandübermittlung (USA, Data Privacy Framework).' },
+  { h: 'Cloudflare Web Analytics', note: 'Cookielose Reichweitenmessung, keine personenbezogenen Profile.' },
+  { h: 'Terminbuchung: Cal.com', note: 'Wird erst nach Klick auf „Termin buchen“ geladen. Daten: Name, E-Mail, Termin, ggf. Notizen. Google Kalender / Google Meet als Ort.' },
+  { h: 'Zahlungen: Stripe', note: 'Weiterleitung zu Stripe Payment Links. Zahlungsdaten werden von Stripe verarbeitet.' },
+  { h: 'Dateiübertragung: Google Drive / WeTransfer', note: 'Wenn du mir deine Spuren per Google Drive oder WeTransfer schickst.' },
+  { h: 'Kontakt per E-Mail', note: 'Verarbeitung deiner Anfrage.' },
+  { h: 'Deine Rechte', note: 'Auskunft, Berichtigung, Löschung, Einschränkung, Widerspruch, Datenübertragbarkeit, Beschwerde bei der Aufsichtsbehörde (Bremen: Landesbeauftragte für Datenschutz und Informationsfreiheit).' },
+];
+---
+<Legal title="Datenschutz" heading="Datenschutz&shy;erklärung">
+  <!-- TODO(Lars): Text aus einem Generator (e-recht24.de oder datenschutz-generator.de) erstellen und hier einfügen.
+       Keine Rechtstexte erfinden – nur die Gliederung ist vorbereitet. -->
+  <p class="todo">TODO: Datenschutzerklärung aus einem Generator (e-recht24 / datenschutz-generator.de) einfügen. Die Abschnitte unten sind nur die Gliederung.</p>
+  {sections.map((s) => (
+    <>
+      <h2>{s.h}</h2>
+      <p class="text-khaki">[Text folgt – Inhalt: {s.note}]</p>
+    </>
+  ))}
+</Legal>

@@ -1,0 +1,26 @@
+---
+import Legal from '../layouts/Legal.astro';
+const sections = [
+  'Geltungsbereich & Vertragspartner',
+  'Leistungen (Mixing, Mastering, Sessions, A&R, Management)',
+  'Vertragsschluss & Vorkasse (Zahlung über Stripe)',
+  'Korrekturrunden',
+  'Lieferzeit & Express',
+  'Mitwirkung des Kunden (liefert Dateien, besitzt die Rechte daran)',
+  'Nutzungsrechte (Rechte bleiben beim Kunden; Nutzung als Hörprobe nur mit Erlaubnis)',
+  'Termine, Absage & Verschiebung (Sessions)',
+  'Haftung',
+  'Widerrufsrecht (siehe Widerrufsbelehrung)',
+  'Schlussbestimmungen',
+];
+---
+<Legal title="AGB" heading="Allgemeine Geschäfts&shy;bedingungen">
+  <!-- TODO(Lars): AGB-Text erstellen lassen (Generator oder Anwalt). Keine Rechtstexte erfinden. -->
+  <p class="todo">TODO: AGB-Text einfügen (Generator oder Anwalt). Unten nur die vorbereitete Gliederung.</p>
+  {sections.map((h, n) => (
+    <>
+      <h2>§ {n + 1} {h}</h2>
+      <p class="text-khaki">[Text folgt]</p>
+    </>
+  ))}
+</Legal>

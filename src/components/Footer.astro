@@ -1,0 +1,36 @@
+---
+import { site } from '../data/site';
+import { vat } from '../data/services';
+const year = new Date().getFullYear();
+const legal = [
+  { href: '/impressum', label: 'Impressum' },
+  { href: '/datenschutz', label: 'Datenschutz' },
+  { href: '/agb', label: 'AGB' },
+  { href: '/widerruf', label: 'Widerruf' },
+];
+---
+<footer class="border-t border-bone/10 bg-asphalt">
+  <div class="mx-auto grid max-w-6xl gap-8 px-5 py-12 md:grid-cols-3 md:px-8">
+    <div>
+      <p class="font-display text-xl font-black uppercase">Joe Laredo <span class="text-gold">Studio</span> <span aria-hidden="true">🐎</span></p>
+      <p class="mt-2 text-sm text-khaki">Mixing · Mastering · A&R – {site.city}</p>
+    </div>
+    <nav aria-label="Rechtliches">
+      <ul class="grid grid-cols-2 gap-x-4 text-sm">
+        {legal.map((l) => <li><a href={l.href} class="inline-flex min-h-11 items-center hover:text-gold">{l.label}</a></li>)}
+      </ul>
+    </nav>
+    <div class="text-sm">
+      <p>Kontakt: <a href={`mailto:${site.email}`} class="inline-flex min-h-11 items-center text-gold underline underline-offset-4">{site.email}</a></p>
+      <p class="flex gap-4">
+        <a href={site.social.instagram} target="_blank" rel="noopener" class="inline-flex min-h-11 items-center hover:text-gold">Instagram</a>
+        <a href={site.social.tiktok} target="_blank" rel="noopener" class="inline-flex min-h-11 items-center hover:text-gold">TikTok</a>
+        <a href={site.social.epk} target="_blank" rel="noopener" class="inline-flex min-h-11 items-center hover:text-gold">EPK</a>
+      </p>
+    </div>
+  </div>
+  <div class="mx-auto max-w-6xl border-t border-bone/10 px-5 py-6 text-xs text-khaki md:px-8">
+    <p>{vat}</p>
+    <p class="mt-1">© {year} {site.name}</p>
+  </div>
+</footer>

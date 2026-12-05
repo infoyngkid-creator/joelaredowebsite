@@ -1,0 +1,32 @@
+---
+import Legal from '../layouts/Legal.astro';
+import { site } from '../data/site';
+const i = site.impressum;
+const missing = !i.name || !i.street || !i.zip || !i.city || !i.email;
+---
+<Legal title="Impressum" heading="Impressum">
+  {missing && <p class="todo">TODO(Lars): Pflichtangaben in <code>src/data/site.ts</code> → <code>impressum</code> ausfüllen.</p>}
+  <h2>Angaben gemäß § 5 DDG</h2>
+  <p>
+    {i.name || '[Vor- und Nachname]'}<br />
+    {i.businessName}<br />
+    {i.street || '[Straße Hausnummer]'}<br />
+    {i.zip || '[PLZ]'} {i.city || '[Ort]'}
+  </p>
+  <h2>Kontakt</h2>
+  <p>
+    E-Mail: {i.email ? <a href={`mailto:${i.email}`}>{i.email}</a> : '[E-Mail]'}
+    {i.phone && <><br />Telefon: {i.phone}</>}
+  </p>
+  {i.vatId && (
+    <>
+      <h2>Umsatzsteuer-ID</h2>
+      <p>Umsatzsteuer-Identifikationsnummer gemäß § 27a UStG: {i.vatId}</p>
+    </>
+  )}
+  <h2>Umsatzsteuer</h2>
+  <p>Kleinunternehmer gemäß § 19 UStG. Es wird keine Umsatzsteuer berechnet.</p>
+  <!-- TODO(Lars): ggf. weitere Abschnitte aus einem Impressum-Generator (z. B. e-recht24) übernehmen,
+       z. B. Verbraucherstreitbeilegung, Verantwortlich nach § 18 Abs. 2 MStV. -->
+  <p class="todo">TODO: Restliche Abschnitte (Streitbeilegung, Haftung für Inhalte/Links) aus einem Generator übernehmen und prüfen.</p>
+</Legal>

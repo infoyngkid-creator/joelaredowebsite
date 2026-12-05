@@ -1,0 +1,34 @@
+---
+import type { Service } from '../data/services';
+import BookButton from './BookButton.astro';
+interface Props { service: Service }
+const { service: s } = Astro.props;
+const [pre, post] = (() => {
+  // "ab /Monat" → "ab" vor dem Preis, "/Monat" danach
+  const note = s.priceNote ?? '';
+  const m = note.match(/^(ab)?\s*(.*)$/)!;
+  return [m[1] ?? '', m[2] ?? ''];
+})();
+---
+<article
+  class:list={[
+    'relative flex flex-col border p-6 transition-colors',
+    s.highlight ? 'border-gold bg-gold/5' : 'border-bone/15 bg-dusk/20 hover:border-bone/35',
+  ]}
+>
+  {s.highlight && (
+    <span class="absolute -top-3 left-6 bg-gold px-2 py-1 text-xs font-black tracking-widest text-asphalt uppercase">Beliebt</span>
+  )}
+  <h3 class="text-2xl">{s.name}</h3>
+  <p class="mt-4 flex items-baseline gap-1.5">
+    {pre && <span class="text-sm text-khaki">{pre}</span>}
+    <span class="font-display text-4xl font-black text-gold">{s.price}</span>
+    {post && <span class="text-sm text-khaki">{post}</span>}
+  </p>
+  <ul class="mt-5 flex-1 space-y-2 text-sm text-bone/85">
+    {s.bullets.map((b) => (
+      <li class="flex gap-2"><span class="text-gold" aria-hidden="true">✦</span><span>{b}</span></li>
+    ))}
+  </ul>
+  <BookButton cta={s.cta} link={s.link} class="mt-6 w-full" variant={s.highlight ? 'gold' : 'ghost'} />
+</article>
